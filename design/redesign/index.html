@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Giphierto redesign: mocks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: light dark; --bg: #ECE9F1; --fg: #1C1B20; --muted: #5B5764; --card: #FFFFFF; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0F0D15; --fg: #E6E1E9; --muted: #CAC4CF; --card: #1C1A22; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 Inter, Roboto, system-ui, sans-serif; }
+  header { padding: 32px 40px 8px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
+  h1 span { background: linear-gradient(90deg, #7C4DFF, #FF4D8D, #FFB547); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p { color: var(--muted); margin: 4px 0 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 40px; position: sticky; top: 0; background: var(--bg); z-index: 1; }
+  nav a { color: var(--fg); text-decoration: none; padding: 6px 14px; border-radius: 999px; border: 1px solid #CAC4CF; font-weight: 600; font-size: 13px; }
+  nav a:hover { background: #6A3DE8; border-color: #6A3DE8; color: #fff; }
+  section { margin: 16px 40px 40px; background: var(--card); border-radius: 24px; padding: 8px; }
+  img { width: 100%; height: auto; display: block; border-radius: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>giphierto</span> redesign: screen mocks</h1>
+  <p>Every screen in light and dark. The SVGs in <code>mocks/</code> come from <code>tools/gen_mocks.py</code>. The plan is in <code>REDESIGN_PLAN.md</code>.</p>
+</header>
+<nav id="toc"></nav>
+<main id="gallery"></main>
+<script>
+  const files = [
+    ["00-design-system", "Design system"], ["01-home-trending", "Home"], ["02-explore-categories", "Explore"],
+    ["03-category-detail", "Category"], ["04-search-idle", "Search"], ["05-search-suggestions", "Autocomplete"],
+    ["06-search-results", "Results"], ["07-gif-detail", "Detail"], ["08-quick-preview-sheet", "Quick preview"],
+    ["09-saved-favorites", "Saved"], ["10-settings", "Settings"], ["11-states", "States"],
+  ];
+  const toc = document.getElementById("toc"), gallery = document.getElementById("gallery");
+  for (const [file, label] of files) {
+    const a = document.createElement("a"); a.href = "#" + file; a.textContent = label; toc.append(a);
+    const s = document.createElement("section"); s.id = file;
+    const img = document.createElement("img"); img.src = "mocks/" + file + ".svg"; img.alt = label; img.loading = "lazy";
+    s.append(img); gallery.append(s);
+  }
+</script>
+</body>
+</html>
