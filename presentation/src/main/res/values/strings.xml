@@ -89,6 +89,23 @@
     <string name="search_results_go_to_saved">Go to Saved</string>
     <string name="search_results_rating_body">Applied to these search results.</string>
 
+    <!-- GIF detail (redesign) -->
+    <string name="gif_detail_back">Back</string>
+    <string name="gif_detail_save">Save</string>
+    <string name="gif_detail_saved">Saved</string>
+    <string name="gif_detail_share">Share GIF</string>
+    <string name="gif_detail_copy_link">Copy link</string>
+    <string name="gif_detail_link_copied">Link copied</string>
+    <string name="gif_detail_open_source">Open source</string>
+    <string name="gif_detail_open_on_giphy">Open on GIPHY</string>
+    <string name="gif_detail_more_like_this">More like this</string>
+    <string name="gif_detail_verified">Verified</string>
+    <string name="gif_detail_creator">\@%1$s</string>
+    <string name="gif_detail_tag">#%1$s</string>
+    <string name="gif_detail_type_gif">GIF</string>
+    <string name="gif_detail_type_sticker">STICKER</string>
+    <string name="gif_detail_clipboard_label">GIF link</string>
+
     <!-- Rating sheet -->
     <string name="rating_sheet_title">Content rating</string>
     <string name="rating_sheet_body">Applied to the trending feed.</string>

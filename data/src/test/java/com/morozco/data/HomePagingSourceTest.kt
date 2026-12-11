@@ -42,6 +42,8 @@ class HomePagingSourceTest {
 
         override suspend fun getCategories(): NetworkResult<CategoryData> = error("unused")
 
+        override suspend fun getGif(gifId: String): NetworkResult<RandomGifResponse> = error("unused")
+
         override suspend fun getRandom(
             rating: String,
             type: String,

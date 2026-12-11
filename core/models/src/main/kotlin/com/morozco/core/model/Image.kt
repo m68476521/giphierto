@@ -17,6 +17,14 @@ data class Image(
     val embedUrl: String? = null,
     val title: String,
     val images: SubImage? = null,
+    // Detail metadata. Defaults keep saved favorites and older nav args decoding; null means "not known".
+    val rating: String? = null,
+    val username: String? = null,
+    val user: GifUser? = null,
+    @SerialName("source_tld")
+    val sourceTld: String? = null,
+    @SerialName("source_post_url")
+    val sourcePostUrl: String? = null,
 ) {
     companion object {
         val NavigationType: NavType<Image> = ImageNavType()
@@ -43,6 +51,20 @@ class ImageNavType : NavType<Image>(isNullableAllowed = false) {
 
     override fun serializeAsValue(value: Image): String = Uri.encode(json.encodeToString(value))
 }
+
+/** The GIF's creator, when GIPHY knows one. */
+@Serializable
+data class GifUser(
+    val username: String? = null,
+    @SerialName("display_name")
+    val displayName: String? = null,
+    @SerialName("avatar_url")
+    val avatarUrl: String? = null,
+    @SerialName("profile_url")
+    val profileUrl: String? = null,
+    @SerialName("is_verified")
+    val isVerified: Boolean = false,
+)
 
 @Serializable
 data class Pagination(
@@ -86,6 +108,8 @@ data class SubImage(
 @Serializable
 data class ImageOriginal(
     val url: String,
+    val width: String? = null,
+    val height: String? = null,
 )
 
 @Serializable

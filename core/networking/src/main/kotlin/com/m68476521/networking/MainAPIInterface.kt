@@ -23,6 +23,8 @@ interface MainAPIInterface {
 
     suspend fun getCategories(): NetworkResult<CategoryData>
 
+    suspend fun getGif(gifId: String): NetworkResult<RandomGifResponse>
+
     /** [type] is the media family path segment (see `MediaType.path`). */
     suspend fun getRandom(
         rating: String,

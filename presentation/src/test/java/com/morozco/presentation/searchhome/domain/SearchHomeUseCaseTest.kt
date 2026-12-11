@@ -78,6 +78,8 @@ class SearchHomeUseCaseTest {
 
         override fun pagingSourceForCategories(): PagingSource<Int, Data> = error("unused")
 
+        override suspend fun getGif(id: String): Result<Image> = error("unused")
+
         override suspend fun getRelated(
             giftId: String,
             limit: Int,

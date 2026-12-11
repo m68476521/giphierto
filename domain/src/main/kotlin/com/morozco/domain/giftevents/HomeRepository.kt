@@ -34,6 +34,9 @@ interface HomeRepository {
 
     fun pagingSourceForCategories(): PagingSource<Int, Data>
 
+    /** One GIF by id with full metadata. */
+    suspend fun getGif(id: String): Result<Image>
+
     suspend fun getRelated(
         giftId: String,
         limit: Int,

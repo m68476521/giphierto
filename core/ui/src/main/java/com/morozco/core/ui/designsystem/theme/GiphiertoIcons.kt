@@ -3,6 +3,7 @@ package com.morozco.core.ui.designsystem.theme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.outlined.Explore
@@ -57,6 +58,7 @@ object GiphiertoIcons {
     val Share: ImageVector = Icons.Rounded.Share
     val Link: ImageVector = Icons.Rounded.Link
     val Image: ImageVector = Icons.Rounded.Image
+    val OpenExternal: ImageVector = Icons.AutoMirrored.Rounded.OpenInNew
     val Shuffle: ImageVector = Icons.Rounded.Shuffle
     val Sort: ImageVector = Icons.AutoMirrored.Rounded.Sort
     val Grid: ImageVector = Icons.Rounded.GridView

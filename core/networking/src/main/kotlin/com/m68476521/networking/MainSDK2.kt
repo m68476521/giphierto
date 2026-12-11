@@ -5,6 +5,7 @@ import android.util.Log
 import com.m68476521.networking.request.CategoryData
 import com.m68476521.networking.request.Environment
 import com.m68476521.networking.request.GetCategories2
+import com.m68476521.networking.request.GetGifById
 import com.m68476521.networking.request.GetRandomGif
 import com.m68476521.networking.request.GetRelated
 import com.m68476521.networking.request.GetRelatedTags
@@ -48,7 +49,8 @@ import java.nio.channels.UnresolvedAddressException
 import java.util.UUID
 import kotlin.math.min
 
-@Suppress("UNCHECKED_CAST")
+// One override per GIPHY endpoint in MainAPIInterface, so the function count grows with the API.
+@Suppress("UNCHECKED_CAST", "TooManyFunctions")
 class MainSDK2(
     val environment: Environment,
     private val client: HttpClient,
@@ -81,6 +83,9 @@ class MainSDK2(
         println("MKE result: $result")
         return result as NetworkResult<CategoryData>
     }
+
+    override suspend fun getGif(gifId: String): NetworkResult<RandomGifResponse> =
+        executeRequest(GetGifById(gifId)) as NetworkResult<RandomGifResponse>
 
     override suspend fun getRandom(
         rating: String,

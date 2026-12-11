@@ -25,6 +25,7 @@ data class GetRandomGif(
         get() = mapOf("rating" to rating)
 }
 
+/** `{"data": <one GIF>}`: the envelope of the random and by-id endpoints. */
 @Serializable
 data class RandomGifResponse(
     val data: Image,

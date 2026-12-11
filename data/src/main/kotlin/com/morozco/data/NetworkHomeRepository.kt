@@ -64,6 +64,8 @@ class NetworkHomeRepository(
 
     override fun pagingSourceForCategories(): PagingSource<Int, Data> = CategoriesPagingSource(limit = 25, api = api)
 
+    override suspend fun getGif(id: String): Result<Image> = api.getGif(id).toResult().map { it.data }
+
     override suspend fun getRelated(
         giftId: String,
         limit: Int,
