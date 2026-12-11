@@ -63,6 +63,9 @@
     <string name="search_home_trending">Trending searches</string>
     <string name="search_home_browse_categories">Browse categories</string>
     <string name="search_home_see_all">See all</string>
+    <string name="search_home_back">Back</string>
+    <string name="search_home_insert_suggestion">Put %1$s in the search field</string>
+    <string name="search_home_related_tags">Related tags</string>
 
     <!-- Rating sheet -->
     <string name="rating_sheet_title">Content rating</string>

@@ -56,9 +56,10 @@ class UseCaseModule {
     @Singleton
     fun provideSearchHomeUseCase(
         recentSearches: RecentSearchRepository,
+        searchRepository: SearchRepository,
         homeFeed: HomeFeedUseCase,
         explore: ExploreUseCase,
-    ): SearchHomeUseCase = SearchHomeUseCase(recentSearches, homeFeed, explore)
+    ): SearchHomeUseCase = SearchHomeUseCase(recentSearches, searchRepository, homeFeed, explore)
 
     @Provides
     @Singleton

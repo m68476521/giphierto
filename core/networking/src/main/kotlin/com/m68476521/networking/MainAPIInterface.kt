@@ -6,6 +6,7 @@ import com.m68476521.networking.request.NetworkResult
 import com.m68476521.networking.request.RandomGifResponse
 import com.m68476521.networking.request.RelatedData
 import com.m68476521.networking.request.SubCategoryDataResponse
+import com.m68476521.networking.request.TagsResponse
 import com.m68476521.networking.request.TrendingSearchesResponse
 
 interface MainAPIInterface {
@@ -33,6 +34,16 @@ interface MainAPIInterface {
         offset: Int,
         limit: Int,
     ): NetworkResult<ImageResponse>
+
+    suspend fun getSearchTags(
+        query: String,
+        limit: Int,
+    ): NetworkResult<TagsResponse>
+
+    suspend fun getRelatedTags(
+        term: String,
+        limit: Int,
+    ): NetworkResult<TagsResponse>
 
     suspend fun getSubCategories(
         category: String,

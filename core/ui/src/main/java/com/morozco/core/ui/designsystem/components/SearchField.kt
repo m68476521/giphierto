@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.morozco.core.ui.designsystem.preview.GiphiertoPreview
 import com.morozco.core.ui.designsystem.preview.ThemePreviews
@@ -27,16 +28,21 @@ private val SearchFieldHeight = 52.dp
 /**
  * The real search input (the Search tab), as opposed to [GiphiertoSearchPill], which only opens it.
  * Pill-shaped on surfaceContainerHigh, outlined in primary while focused. The keyboard's action is "Search" and
- * calls [onSearch]; a clear button replaces the value with "" once there's text.
+ * calls [onSearch]; a clear button empties the field once there's text.
+ *
+ * Takes a [TextFieldValue] so callers can set the text and the cursor together (inserting a suggestion puts the
+ * cursor at its end). Pass [onNavigateBack] to swap the leading search icon for a back button (autocomplete mode).
  */
 @Composable
 fun GiphiertoSearchField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
     onSearch: () -> Unit,
     placeholder: String,
     clearContentDescription: String,
     modifier: Modifier = Modifier,
+    onNavigateBack: (() -> Unit)? = null,
+    navigateBackContentDescription: String? = null,
 ) {
     val container = MaterialTheme.colorScheme.surfaceContainerHigh
     OutlinedTextField(
@@ -45,14 +51,24 @@ fun GiphiertoSearchField(
         modifier = modifier.fillMaxWidth().heightIn(min = SearchFieldHeight),
         textStyle = MaterialTheme.typography.bodyLarge,
         placeholder = { Text(text = placeholder, style = MaterialTheme.typography.bodyLarge) },
-        leadingIcon = { Icon(imageVector = GiphiertoIcons.Search, contentDescription = null) },
+        leadingIcon = {
+            if (onNavigateBack != null) {
+                GiphiertoIconButton(
+                    icon = GiphiertoIcons.Back,
+                    contentDescription = navigateBackContentDescription.orEmpty(),
+                    onClick = onNavigateBack,
+                )
+            } else {
+                Icon(imageVector = GiphiertoIcons.Search, contentDescription = null)
+            }
+        },
         trailingIcon =
-            if (value.isNotEmpty()) {
+            if (value.text.isNotEmpty()) {
                 {
                     GiphiertoIconButton(
                         icon = GiphiertoIcons.Close,
                         contentDescription = clearContentDescription,
-                        onClick = { onValueChange("") },
+                        onClick = { onValueChange(TextFieldValue()) },
                     )
                 }
             } else {
@@ -82,18 +98,20 @@ private fun SearchFieldPreview() {
     GiphiertoPreview {
         Column(verticalArrangement = Arrangement.spacedBy(GiphiertoTheme.spacing.m)) {
             GiphiertoSearchField(
-                value = "",
+                value = TextFieldValue(),
                 onValueChange = {},
                 onSearch = {},
                 placeholder = "Search GIPHY",
                 clearContentDescription = "Clear",
             )
             GiphiertoSearchField(
-                value = "happy friday",
+                value = TextFieldValue("cat"),
                 onValueChange = {},
                 onSearch = {},
                 placeholder = "Search GIPHY",
                 clearContentDescription = "Clear",
+                onNavigateBack = {},
+                navigateBackContentDescription = "Back",
             )
         }
     }

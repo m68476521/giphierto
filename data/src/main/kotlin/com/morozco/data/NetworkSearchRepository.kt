@@ -29,6 +29,22 @@ class NetworkSearchRepository(
                 limit = limit,
             ).toResult()
 
+    override suspend fun getSearchSuggestions(
+        query: String,
+        limit: Int,
+    ): Result<List<String>> =
+        api.getSearchTags(query = query, limit = limit).toResult().map { tags ->
+            tags.data.map { it.name }
+        }
+
+    override suspend fun getRelatedTags(
+        term: String,
+        limit: Int,
+    ): Result<List<String>> =
+        api.getRelatedTags(term = term, limit = limit).toResult().map { tags ->
+            tags.data.map { it.name }
+        }
+
     override fun pagingSourceForSearch(
         search: String,
         offset: Int,

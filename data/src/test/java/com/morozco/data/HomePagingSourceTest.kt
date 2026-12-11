@@ -8,6 +8,7 @@ import com.m68476521.networking.request.NetworkResult
 import com.m68476521.networking.request.RandomGifResponse
 import com.m68476521.networking.request.RelatedData
 import com.m68476521.networking.request.SubCategoryDataResponse
+import com.m68476521.networking.request.TagsResponse
 import com.m68476521.networking.request.TrendingSearchesResponse
 import com.morozco.core.model.Image
 import com.morozco.core.model.MediaType
@@ -52,6 +53,16 @@ class HomePagingSourceTest {
             offset: Int,
             limit: Int,
         ): NetworkResult<ImageResponse> = error("unused")
+
+        override suspend fun getSearchTags(
+            query: String,
+            limit: Int,
+        ): NetworkResult<TagsResponse> = error("unused")
+
+        override suspend fun getRelatedTags(
+            term: String,
+            limit: Int,
+        ): NetworkResult<TagsResponse> = error("unused")
 
         override suspend fun getSubCategories(
             category: String,

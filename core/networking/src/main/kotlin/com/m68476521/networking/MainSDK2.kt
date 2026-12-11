@@ -7,7 +7,9 @@ import com.m68476521.networking.request.Environment
 import com.m68476521.networking.request.GetCategories2
 import com.m68476521.networking.request.GetRandomGif
 import com.m68476521.networking.request.GetRelated
+import com.m68476521.networking.request.GetRelatedTags
 import com.m68476521.networking.request.GetSearchImages
+import com.m68476521.networking.request.GetSearchTags
 import com.m68476521.networking.request.GetSubCategories
 import com.m68476521.networking.request.GetTrendingEvents
 import com.m68476521.networking.request.GetTrendingSearches
@@ -21,6 +23,7 @@ import com.m68476521.networking.request.RelatedData
 import com.m68476521.networking.request.Request
 import com.m68476521.networking.request.RequestMethod
 import com.m68476521.networking.request.SubCategoryDataResponse
+import com.m68476521.networking.request.TagsResponse
 import com.m68476521.networking.request.TrendingSearchesResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.ResponseException
@@ -104,6 +107,18 @@ class MainSDK2(
             )
         return result as NetworkResult<ImageResponse>
     }
+
+    override suspend fun getSearchTags(
+        query: String,
+        limit: Int,
+    ): NetworkResult<TagsResponse> =
+        executeRequest(GetSearchTags(q = query, limit = limit)) as NetworkResult<TagsResponse>
+
+    override suspend fun getRelatedTags(
+        term: String,
+        limit: Int,
+    ): NetworkResult<TagsResponse> =
+        executeRequest(GetRelatedTags(term = term, limit = limit)) as NetworkResult<TagsResponse>
 
     override suspend fun getSubCategories(
         category: String,

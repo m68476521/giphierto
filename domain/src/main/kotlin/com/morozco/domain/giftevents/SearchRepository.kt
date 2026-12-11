@@ -12,6 +12,18 @@ interface SearchRepository {
         limit: Int,
     ): Result<ImageResponse>
 
+    /** Autocomplete terms that start with [query]. */
+    suspend fun getSearchSuggestions(
+        query: String,
+        limit: Int,
+    ): Result<List<String>>
+
+    /** Tags related to [term], for refining a search. */
+    suspend fun getRelatedTags(
+        term: String,
+        limit: Int,
+    ): Result<List<String>>
+
     fun pagingSourceForSearch(
         search: String,
         offset: Int,

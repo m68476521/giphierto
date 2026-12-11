@@ -15,6 +15,7 @@ import com.morozco.core.model.Rating
 import com.morozco.core.model.SubCategoryData
 import com.morozco.domain.giftevents.CategoriesRepository
 import com.morozco.domain.giftevents.HomeRepository
+import com.morozco.domain.giftevents.SearchRepository
 import com.morozco.domain.repository.RecentSearchRepository
 import com.morozco.presentation.explore.domain.ExploreUseCase
 import com.morozco.presentation.home.domain.HomeFeedUseCase
@@ -23,7 +24,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SearchHomeUseCaseTest {
@@ -106,6 +109,40 @@ class SearchHomeUseCaseTest {
         ): PagingSource<Int, SubCategoryData> = error("unused")
     }
 
+    private class FakeSearchRepository(
+        var suggestions: Result<List<String>> = Result.success(emptyList()),
+        var related: Result<List<String>> = Result.success(emptyList()),
+    ) : SearchRepository {
+        val suggestionCalls = mutableListOf<String>()
+
+        override suspend fun getSearchSuggestions(
+            query: String,
+            limit: Int,
+        ): Result<List<String>> {
+            suggestionCalls += query
+            return suggestions
+        }
+
+        override suspend fun getRelatedTags(
+            term: String,
+            limit: Int,
+        ): Result<List<String>> = related
+
+        override suspend fun search2(
+            search: String,
+            rating: String,
+            offset: Int,
+            limit: Int,
+        ): Result<ImageResponse> = error("unused")
+
+        override fun pagingSourceForSearch(
+            search: String,
+            offset: Int,
+            pagination: Int,
+            limit: Int,
+        ): PagingSource<Int, Image> = error("unused")
+    }
+
     private fun category(name: String) =
         Data(
             name = name,
@@ -129,11 +166,13 @@ class SearchHomeUseCaseTest {
         recent: FakeRecentSearchRepository = FakeRecentSearchRepository(),
         trending: Result<List<String>> = Result.success(emptyList()),
         categories: List<String> = emptyList(),
+        search: FakeSearchRepository = FakeSearchRepository(),
     ): SearchHomeUseCase {
         val data = categories.map(::category)
         val response = CategoryData(pagination = Pagination(count = data.size), data = data)
         return SearchHomeUseCase(
             recentSearches = recent,
+            searchRepository = search,
             homeFeed = HomeFeedUseCase(FakeHomeRepository(trending)),
             explore = ExploreUseCase(FakeCategoriesRepository(Result.success(response))),
         )
@@ -190,5 +229,58 @@ class SearchHomeUseCaseTest {
             val categories = useCase(categories = names).getCategories().getOrThrow()
 
             assertEquals(names.take(10), categories.map { it.name })
+        }
+
+    @Test
+    fun suggestionsStartAtTwoCharacters() {
+        assertFalse(useCase().wantsSuggestions("c"))
+        assertTrue(useCase().wantsSuggestions("ca"))
+    }
+
+    @Test
+    fun suggestionsAreCleanedAndRelatedTagsSkipTheQuery() =
+        runBlocking {
+            val search =
+                FakeSearchRepository(
+                    suggestions = Result.success(listOf("cats", " ", "Cats", "cat  dance")),
+                    related = Result.success(listOf("CAT", "kitten")),
+                )
+
+            val result = useCase(search = search).getSuggestions("cat")
+
+            assertEquals(listOf("cats", "cat dance"), result.suggestions)
+            assertEquals(listOf("kitten"), result.relatedTags)
+        }
+
+    @Test
+    fun successfulSuggestionsAreCachedCaseInsensitively() =
+        runBlocking {
+            val search = FakeSearchRepository(suggestions = Result.success(listOf("cats")))
+            val useCase = useCase(search = search)
+
+            useCase.getSuggestions("cat")
+            val cached = useCase.getSuggestions("CAT")
+
+            assertEquals(listOf("cats"), cached.suggestions)
+            assertEquals(listOf("cat"), search.suggestionCalls)
+        }
+
+    @Test
+    fun aFailedHalfComesBackEmptyAndIsRetriedNextTime() =
+        runBlocking {
+            val search =
+                FakeSearchRepository(
+                    suggestions = Result.success(listOf("cats")),
+                    related = Result.failure(IllegalStateException("boom")),
+                )
+            val useCase = useCase(search = search)
+
+            val first = useCase.getSuggestions("cat")
+            search.related = Result.success(listOf("kitten"))
+            val second = useCase.getSuggestions("cat")
+
+            assertEquals(SearchSuggestions(suggestions = listOf("cats")), first)
+            assertEquals(listOf("kitten"), second.relatedTags)
+            assertEquals(2, search.suggestionCalls.size)
         }
 }

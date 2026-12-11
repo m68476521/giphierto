@@ -1,5 +1,6 @@
 package com.morozco.presentation.searchhome
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -48,16 +51,17 @@ import com.morozco.core.ui.designsystem.theme.GiphiertoSizes
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.presentation.R
 import com.morozco.presentation.explore.ExploreCategory
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
 // Carousel card size from mocks/04-search-idle.svg.
 private val CarouselCardWidth = 140.dp
 private val CarouselCardHeight = 92.dp
 
 /**
- * Search tab, idle (mocks/04-search-idle.svg): the search field, recent searches, trending searches and a
- * category carousel. The field is focused the first time the tab opens, not every time the user comes back to it.
+ * Search tab. Idle (mocks/04-search-idle.svg): recent searches, trending searches and a category carousel.
+ * From two typed characters on, autocomplete (mocks/05-search-suggestions.svg) replaces them; back (the field's
+ * arrow or the system gesture) clears the field and returns to idle.
+ *
+ * The field is focused the first time the tab opens, not every time the user comes back to it.
  */
 @Composable
 fun SearchHomeScreen(
@@ -65,8 +69,8 @@ fun SearchHomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by presentation.uiState.collectAsState()
-    // Typing stays local until a search is submitted; autocomplete (mocks/05) will lift it into the ViewModel.
-    var query by rememberSaveable { mutableStateOf("") }
+    // The field owns its text and cursor (so IME composition is never disturbed); the ViewModel follows the text.
+    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var autoFocused by rememberSaveable { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -79,30 +83,53 @@ fun SearchHomeScreen(
         }
     }
 
+    LaunchedEffect(field.text) { presentation.updateQuery(field.text) }
+
     val search: (String) -> Unit = { term ->
         focusManager.clearFocus()
         presentation.search(term)
     }
+    val backToIdle = {
+        field = TextFieldValue()
+        focusManager.clearFocus()
+    }
+    BackHandler(enabled = state.showSuggestions, onBack = backToIdle)
 
     Column(modifier = modifier.fillMaxSize()) {
         GiphiertoSearchField(
-            value = query,
-            onValueChange = { query = it },
-            onSearch = { search(query) },
+            value = field,
+            onValueChange = { field = it },
+            onSearch = { search(field.text) },
             placeholder = stringResource(R.string.search_home_placeholder),
             clearContentDescription = stringResource(R.string.search_home_clear_query),
+            onNavigateBack = if (state.showSuggestions) backToIdle else null,
+            navigateBackContentDescription = stringResource(R.string.search_home_back),
             modifier =
                 Modifier
                     .padding(start = spacing.l, end = spacing.l, top = spacing.l)
                     .focusRequester(focusRequester),
         )
-        LazyColumn(
-            contentPadding = PaddingValues(top = spacing.s, bottom = spacing.l),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            recentSearches(state.recentSearches, onSearch = search, actions = presentation)
-            trendingSearches(state.trendingSearches, onSearch = search)
-            categories(state.categories, actions = presentation)
+        if (state.showSuggestions) {
+            SearchSuggestionsContent(
+                query = state.query,
+                suggestions = state.suggestions,
+                relatedTags = state.relatedTags,
+                onSearch = search,
+                onInsert = { suggestion ->
+                    // Trailing space so the user can keep typing a longer query.
+                    val text = "$suggestion "
+                    field = TextFieldValue(text = text, selection = TextRange(text.length))
+                },
+            )
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(top = spacing.s, bottom = spacing.l),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                recentSearches(state.recentSearches, onSearch = search, actions = presentation)
+                trendingSearches(state.trendingSearches, onSearch = search)
+                categories(state.categories, actions = presentation)
+            }
         }
     }
 }
@@ -229,22 +256,6 @@ private fun LazyListScope.categories(
     }
 }
 
-private class PreviewSearchHomePresentation(
-    state: SearchHomeUIState,
-) : SearchHomePresentation {
-    override val uiState: StateFlow<SearchHomeUIState> = MutableStateFlow(state)
-
-    override fun search(query: String) = Unit
-
-    override fun removeRecentSearch(query: String) = Unit
-
-    override fun clearRecentSearches() = Unit
-
-    override fun openCategory(category: ExploreCategory) = Unit
-
-    override fun openAllCategories() = Unit
-}
-
 @ThemePreviews
 @Composable
 private fun SearchHomeScreenPreview() {
@@ -257,6 +268,23 @@ private fun SearchHomeScreenPreview() {
                 listOf("Reactions", "Animals", "Sports").map { name ->
                     ExploreCategory(name = name, nameEncoded = name.lowercase(), topicCount = 0, previewUrl = null)
                 },
+        )
+    GiphiertoTheme {
+        Surface {
+            SearchHomeScreen(presentation = remember { PreviewSearchHomePresentation(state) })
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun SearchHomeSuggestionsPreview() {
+    val state =
+        SearchHomeUIState(
+            query = "cat",
+            showSuggestions = true,
+            suggestions = listOf("cat", "cat dance", "cat vibing", "cat meme", "catjam"),
+            relatedTags = listOf("kitten", "meow", "funny animals", "pets"),
         )
     GiphiertoTheme {
         Surface {
