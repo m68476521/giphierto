@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.morozco.core.model.Image
@@ -50,6 +51,7 @@ import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.presentation.R
 import com.morozco.presentation.common.FeedFilters
 import com.morozco.presentation.common.RatingSheet
+import com.morozco.presentation.common.RetryWhenBackOnline
 import com.morozco.presentation.common.fullLineItem
 import com.morozco.presentation.common.gifFeed
 import com.morozco.presentation.quickpreview.PreviewQuickPreviewPresentation
@@ -83,6 +85,14 @@ fun SearchResultsScreen(
     var field by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(state.query, TextRange(state.query.length)))
     }
+
+    RetryWhenBackOnline(
+        hasError = gifs.loadState.refresh is LoadState.Error || gifs.loadState.append is LoadState.Error,
+        onRetry = {
+            presentation.retry()
+            gifs.retry()
+        },
+    )
 
     // A related tag changes the query from outside the field; show it there too.
     LaunchedEffect(state.query) {

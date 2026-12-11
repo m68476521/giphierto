@@ -12,6 +12,9 @@ interface Navigator {
 
     fun navigateToSearch(word: String)
 
+    /** The Search tab (field, recent and trending searches). Redesign only. */
+    fun navigateToSearchHome()
+
     fun navigateToCategories()
 
     fun navigateToSubCategories(

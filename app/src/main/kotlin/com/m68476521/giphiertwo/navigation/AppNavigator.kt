@@ -27,6 +27,10 @@ class AppNavigator
             _navigationEvents.trySend(NavigationEvent.NavigateTo(Screen.Search(word)))
         }
 
+        override fun navigateToSearchHome() {
+            _navigationEvents.trySend(NavigationEvent.NavigateTo(Screen.SearchHome))
+        }
+
         override fun navigateToCategories() {
             _navigationEvents.trySend(NavigationEvent.NavigateTo(Screen.Categories))
         }

@@ -41,6 +41,7 @@ import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.presentation.R
 import com.morozco.presentation.common.LoadError
+import com.morozco.presentation.common.RetryWhenBackOnline
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -58,6 +59,8 @@ fun ExploreScreen(
     val state by presentation.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val shuffleFailedMessage = stringResource(R.string.explore_shuffle_failed)
+
+    RetryWhenBackOnline(hasError = state.loadError != null, onRetry = presentation::retry)
 
     LaunchedEffect(state.shuffleFailed) {
         if (state.shuffleFailed) {

@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,7 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -38,15 +42,19 @@ import com.morozco.core.model.Rating
 import com.morozco.core.ui.designsystem.components.GiphiertoFilterChip
 import com.morozco.core.ui.designsystem.components.GiphiertoLiveBadge
 import com.morozco.core.ui.designsystem.components.GiphiertoMessageState
+import com.morozco.core.ui.designsystem.components.GiphiertoSearchPill
 import com.morozco.core.ui.designsystem.components.GiphiertoSectionHeader
 import com.morozco.core.ui.designsystem.components.GiphiertoStateTone
 import com.morozco.core.ui.designsystem.components.GiphiertoWordmark
+import com.morozco.core.ui.designsystem.components.SkeletonBox
 import com.morozco.core.ui.designsystem.preview.ThemePreviews
 import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
+import com.morozco.core.ui.designsystem.theme.GiphiertoSizes
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.presentation.R
 import com.morozco.presentation.common.FeedFilters
 import com.morozco.presentation.common.RatingSheet
+import com.morozco.presentation.common.RetryWhenBackOnline
 import com.morozco.presentation.common.fullLineItem
 import com.morozco.presentation.common.gifFeed
 import com.morozco.presentation.quickpreview.PreviewQuickPreviewPresentation
@@ -61,6 +69,7 @@ import java.io.IOException
 
 private const val GRID_COLUMNS = 2
 private const val PREVIEW_GIF_COUNT = 6
+private val TrendingChipSkeletonWidths = listOf(96.dp, 72.dp, 88.dp, 64.dp)
 
 /**
  * Home / Trending (mocks/01-home-trending.svg). [headerActions] fills the header's trailing slot
@@ -78,6 +87,14 @@ fun HomeScreen(
     val gridState = rememberLazyStaggeredGridState()
     val scope = rememberCoroutineScope()
     var showRatingSheet by rememberSaveable { mutableStateOf(false) }
+
+    RetryWhenBackOnline(
+        hasError = gifs.loadState.refresh is LoadState.Error || gifs.loadState.append is LoadState.Error,
+        onRetry = {
+            presentation.retry()
+            gifs.retry()
+        },
+    )
 
     // A new filter means a new feed, so jump back to the top instead of keeping a stale position.
     val scrollToTop: () -> Unit = { scope.launch { gridState.scrollToItem(0) } }
@@ -134,6 +151,13 @@ private fun HomeContent(
         modifier = modifier.fillMaxSize(),
     ) {
         fullLineItem(key = "header") { HomeHeader(headerActions = headerActions) }
+        fullLineItem(key = "search") {
+            GiphiertoSearchPill(
+                placeholder = stringResource(R.string.home_search_placeholder),
+                onClick = actions::openSearch,
+                modifier = Modifier.padding(top = GiphiertoTheme.spacing.s),
+            )
+        }
         fullLineItem(key = "filters") {
             FeedFilters(
                 mediaType = state.mediaType,
@@ -143,7 +167,9 @@ private fun HomeContent(
                 modifier = Modifier.padding(top = GiphiertoTheme.spacing.s),
             )
         }
-        if (state.trendingSearches.isNotEmpty()) {
+        if (state.isLoadingTrendingSearches) {
+            fullLineItem(key = "trending-searches-skeleton") { TrendingSearchesSkeleton() }
+        } else if (state.trendingSearches.isNotEmpty()) {
             fullLineItem(key = "trending-searches") {
                 TrendingSearches(terms = state.trendingSearches, onClick = actions::openTrendingSearch)
             }
@@ -212,6 +238,26 @@ private fun TrendingSearches(
     }
 }
 
+/** Placeholder for the trending-searches section while it loads (mocks/11-states.svg), so the feed doesn't jump. */
+@Composable
+private fun TrendingSearchesSkeleton() {
+    val spacing = GiphiertoTheme.spacing
+    Column(
+        verticalArrangement = Arrangement.spacedBy(spacing.m),
+        modifier = Modifier.padding(top = spacing.m, bottom = spacing.xs),
+    ) {
+        SkeletonBox(modifier = Modifier.size(width = 160.dp, height = 18.dp), shape = CircleShape)
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
+            TrendingChipSkeletonWidths.forEach { width ->
+                SkeletonBox(
+                    modifier = Modifier.size(width = width, height = GiphiertoSizes.ChipHeight),
+                    shape = CircleShape,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun FeedTitle() {
     Row(
@@ -248,6 +294,8 @@ private fun FeedError(
 }
 
 private object PreviewHomeActions : HomeUIActions {
+    override fun openSearch() = Unit
+
     override fun selectMediaType(mediaType: MediaType) = Unit
 
     override fun selectRating(rating: Rating) = Unit
@@ -266,7 +314,12 @@ private class PreviewHomePresentation(
 ) : HomePresentation,
     HomeUIActions by PreviewHomeActions {
     override val uiState: StateFlow<HomeUIState> =
-        MutableStateFlow(HomeUIState(trendingSearches = listOf("happy friday", "cat", "mood", "wow", "dance")))
+        MutableStateFlow(
+            HomeUIState(
+                trendingSearches = listOf("happy friday", "cat", "mood", "wow", "dance"),
+                isLoadingTrendingSearches = false,
+            ),
+        )
     override val trendingGifs = flowOf(PagingData.from(gifs))
 }
 

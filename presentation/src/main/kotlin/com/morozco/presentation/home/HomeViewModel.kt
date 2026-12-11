@@ -67,6 +67,10 @@ class HomeViewModel
             settings.setRating(rating)
         }
 
+        override fun openSearch() {
+            navigator.navigateToSearchHome()
+        }
+
         override fun openTrendingSearch(term: String) {
             navigator.navigateToSearch(term)
         }
@@ -87,9 +91,8 @@ class HomeViewModel
         // stays hidden.
         private fun loadTrendingSearches() {
             viewModelScope.launch {
-                useCase.getTrendingSearches().onSuccess { terms ->
-                    _uiState.update { it.copy(trendingSearches = terms) }
-                }
+                val terms = useCase.getTrendingSearches().getOrDefault(emptyList())
+                _uiState.update { it.copy(trendingSearches = terms, isLoadingTrendingSearches = false) }
             }
         }
     }

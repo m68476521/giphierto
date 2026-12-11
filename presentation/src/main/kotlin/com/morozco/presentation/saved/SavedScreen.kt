@@ -106,7 +106,8 @@ private fun SavedContent(
         contentPadding = PaddingValues(start = spacing.l, end = spacing.l, bottom = spacing.l),
         modifier = Modifier.fillMaxSize(),
     ) {
-        fullLineItem(key = "header") { SavedHeader(count = state.gifs.size, showCount = !state.isLoading) }
+        // No count while loading (never flashes "0 GIFs") or when empty (mocks/11-states.svg).
+        fullLineItem(key = "header") { SavedHeader(count = state.gifs.size, showCount = state.gifs.isNotEmpty()) }
         when {
             state.isLoading ->
                 items(count = SKELETON_TILE_COUNT, contentType = { "skeleton" }) { SkeletonGifTile(index = it) }
@@ -157,7 +158,7 @@ private fun LazyStaggeredGridScope.savedGifs(
     }
 }
 
-/** "Saved" with the count pill next to it (hidden while loading, so it never flashes "0 GIFs"). */
+/** "Saved" with the count pill next to it. */
 @Composable
 private fun SavedHeader(
     count: Int,

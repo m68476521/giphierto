@@ -8,7 +8,8 @@
     <string name="gif_fallback_description">GIF</string>
 
     <!-- Home / Trending (redesign) -->
-        <string name="home_trending_searches">Trending searches</string>
+        <string name="home_search_placeholder">Search GIFs, stickers, vibes…</string>
+    <string name="home_trending_searches">Trending searches</string>
     <string name="home_trending_now">Trending now</string>
     <string name="home_offline_title">You\'re offline</string>
     <string name="home_offline_body">We couldn\'t reach GIPHY. Your saved GIFs are still available.</string>

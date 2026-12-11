@@ -12,6 +12,9 @@ interface HomePresentation :
     HomeUIStateProvider
 
 interface HomeUIActions {
+    /** The search pill: opens the Search tab. */
+    fun openSearch()
+
     fun selectMediaType(mediaType: MediaType)
 
     fun selectRating(rating: Rating)
@@ -38,4 +41,6 @@ data class HomeUIState(
     /** The app-wide content rating (Settings). */
     val rating: Rating = Rating.PG_13,
     val trendingSearches: List<String> = emptyList(),
+    /** True until the first trending-searches request settles; the section shows skeleton chips meanwhile. */
+    val isLoadingTrendingSearches: Boolean = true,
 )

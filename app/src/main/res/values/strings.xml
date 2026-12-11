@@ -7,4 +7,7 @@
     <string name="errorMessage">An error occurred</string>
     <string name="noFavorites">There are not items added to favorites</string>
     <string name="permissionNotGranted">Permission Not Granted</string>
+    <!-- Redesign shell -->
+    <string name="redesign_connection_lost">Connection lost</string>
+    <string name="redesign_retry">Retry</string>
 </resources>

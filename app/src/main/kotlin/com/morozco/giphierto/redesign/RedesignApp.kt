@@ -1,8 +1,5 @@
 package com.morozco.giphierto.redesign
 
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,18 +10,20 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -32,6 +31,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.m68476521.giphiertwo.R
 import com.morozco.core.model.Image
 import com.morozco.core.model.Screen
 import com.morozco.core.ui.designsystem.components.GiphiertoIconButton
@@ -46,6 +46,8 @@ import com.morozco.domain.settings.AppSettings
 import com.morozco.domain.settings.ThemeMode
 import com.morozco.presentation.category.CategoryScreen
 import com.morozco.presentation.common.LocalGifAutoplay
+import com.morozco.presentation.common.LocalNetworkStatus
+import com.morozco.presentation.common.NetworkStatus
 import com.morozco.presentation.explore.ExploreScreen
 import com.morozco.presentation.gifdetail.GifDetailScreen
 import com.morozco.presentation.home.HomeScreen
@@ -92,44 +94,19 @@ fun RedesignApp(
             ThemeMode.LIGHT -> false
             ThemeMode.DARK -> true
         }
-    val metered = rememberIsMeteredNetwork()
-    val animateGifs = settings.autoplay && !(settings.dataSaver && metered)
+    val connection = rememberConnection()
+    val animateGifs = settings.autoplay && !(settings.dataSaver && connection.metered)
     GiphiertoTheme(darkTheme = darkTheme) {
         CompositionLocalProvider(LocalGifAutoplay provides animateGifs) {
-            RedesignShell(navigator = navigator, onToggleDesign = onToggleDesign)
+            RedesignShell(navigator = navigator, online = connection.online, onToggleDesign = onToggleDesign)
         }
     }
-}
-
-/** True while the active network is metered (mobile data); follows network changes. */
-@Composable
-private fun rememberIsMeteredNetwork(): Boolean {
-    val context = LocalContext.current
-    val connectivity = remember { context.getSystemService(ConnectivityManager::class.java) }
-    var metered by remember { mutableStateOf(connectivity?.isActiveNetworkMetered ?: false) }
-    DisposableEffect(connectivity) {
-        val callback =
-            object : ConnectivityManager.NetworkCallback() {
-                override fun onCapabilitiesChanged(
-                    network: Network,
-                    capabilities: NetworkCapabilities,
-                ) {
-                    metered = !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-                }
-
-                override fun onLost(network: Network) {
-                    metered = connectivity?.isActiveNetworkMetered ?: false
-                }
-            }
-        connectivity?.registerDefaultNetworkCallback(callback)
-        onDispose { connectivity?.unregisterNetworkCallback(callback) }
-    }
-    return metered
 }
 
 @Composable
 private fun RedesignShell(
     navigator: Navigator,
+    online: Boolean,
     onToggleDesign: (() -> Unit)?,
     navController: NavHostController = rememberNavController(),
 ) {
@@ -161,7 +138,21 @@ private fun RedesignShell(
         }
     }
 
+    // "Connection lost · Retry" (mocks/11-states.svg) stays up while offline. Screens retry what failed when the
+    // network returns or Retry is tapped (LocalNetworkStatus / RetryWhenBackOnline).
+    val snackbarHostState = remember { SnackbarHostState() }
+    var retryRequests by rememberSaveable { mutableIntStateOf(0) }
+    val connectionLost = stringResource(R.string.redesign_connection_lost)
+    val retry = stringResource(R.string.redesign_retry)
+    LaunchedEffect(online) {
+        while (!online) {
+            val result = snackbarHostState.showSnackbar(connectionLost, retry, duration = SnackbarDuration.Indefinite)
+            if (result == SnackbarResult.ActionPerformed) retryRequests++
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
                 GiphiertoNavigationBar(
@@ -172,32 +163,47 @@ private fun RedesignShell(
             }
         },
     ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            NavHost(navController = navController, startDestination = Screen.Dashboard) {
-                composable<Screen.Dashboard> {
-                    HomeScreen(
-                        headerActions = {
-                            GiphiertoIconButton(
-                                icon = GiphiertoIcons.Settings,
-                                contentDescription = "Settings",
-                                onClick = { navController.navigate(Screen.Settings) { launchSingleTop = true } },
-                                style = GiphiertoIconButtonStyle.Tonal,
-                            )
-                            if (onToggleDesign != null) {
-                                DesignToggleAction(isNewDesign = true, onToggle = onToggleDesign)
-                            }
-                        },
-                    )
-                }
-                composable<Screen.Categories> { ExploreScreen() }
-                composable<Screen.Favorites> { SavedScreen() }
-                composable<Screen.Settings> { SettingsScreen() }
-                composable<Screen.SearchHome> { SearchHomeScreen() }
-                composable<Screen.Search> { SearchResultsScreen() }
-                composable<Screen.SubCategories> { CategoryScreen() }
-                composable<Screen.DetailItem>(typeMap = mapOf(typeOf<Image>() to Image.NavigationType)) {
-                    GifDetailScreen()
-                }
+        CompositionLocalProvider(LocalNetworkStatus provides NetworkStatus(online, retryRequests)) {
+            RedesignNavHost(
+                navController = navController,
+                onToggleDesign = onToggleDesign,
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RedesignNavHost(
+    navController: NavHostController,
+    onToggleDesign: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier) {
+        NavHost(navController = navController, startDestination = Screen.Dashboard) {
+            composable<Screen.Dashboard> {
+                HomeScreen(
+                    headerActions = {
+                        GiphiertoIconButton(
+                            icon = GiphiertoIcons.Settings,
+                            contentDescription = "Settings",
+                            onClick = { navController.navigate(Screen.Settings) { launchSingleTop = true } },
+                            style = GiphiertoIconButtonStyle.Tonal,
+                        )
+                        if (onToggleDesign != null) {
+                            DesignToggleAction(isNewDesign = true, onToggle = onToggleDesign)
+                        }
+                    },
+                )
+            }
+            composable<Screen.Categories> { ExploreScreen() }
+            composable<Screen.Favorites> { SavedScreen() }
+            composable<Screen.Settings> { SettingsScreen() }
+            composable<Screen.SearchHome> { SearchHomeScreen() }
+            composable<Screen.Search> { SearchResultsScreen() }
+            composable<Screen.SubCategories> { CategoryScreen() }
+            composable<Screen.DetailItem>(typeMap = mapOf(typeOf<Image>() to Image.NavigationType)) {
+                GifDetailScreen()
             }
         }
     }
