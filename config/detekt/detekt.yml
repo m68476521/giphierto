@@ -758,6 +758,8 @@ style:
   UnusedPrivateMember:
     active: true
     allowedNames: ''
+    # Compose previews are private and only referenced by the IDE.
+    ignoreAnnotated: ['Preview', 'ThemePreviews']
   UnusedPrivateProperty:
     active: true
     allowedNames: '_|ignored|expected|serialVersionUID'

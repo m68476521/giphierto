@@ -7,7 +7,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import com.m68476521.giphiertwo.giphierApp
-import com.m68476521.giphiertwo.ui.theme.GiphiertwoTheme
+import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.domain.navigation.Navigator
 
 /**
@@ -15,15 +15,15 @@ import com.morozco.domain.navigation.Navigator
  * Every redesign phase lands behind this entry point (Phase 1 theme, Phase 2 app shell, then screens),
  * so the legacy tree stays untouched and flipping the flag off always restores it.
  *
- * TODO(redesign): replace with the new theme and shell. Until then it renders the legacy shell so the
- *  app stays usable with the flag on.
+ * The design system (`:core:ui` designsystem package) is in place. TODO(redesign): replace the legacy
+ *  shell with the new app shell and screens; until then the legacy screens render in the new theme.
  */
 @Composable
 fun RedesignApp(
     navigator: Navigator,
     onToggleDesign: (() -> Unit)?,
 ) {
-    GiphiertwoTheme {
+    GiphiertoTheme {
         giphierApp(navigator = navigator, onToggleDesign = onToggleDesign, isNewDesign = true)
     }
 }
