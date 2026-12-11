@@ -16,14 +16,16 @@ class HomeUseCase(
         pagination: Int,
         limit: Int,
     ): GetGiftEventsResult {
-        val result = repository.getTrending(type, pagination, limit)
+        val response =
+            repository.getTrending(type, pagination, limit).getOrElse {
+                return GetGiftEventsResult.Failure
+            }
 
-        result.getOrNull()?.let {
-            return GetGiftEventsResult.FetchingSuccess(it)
-        } ?: run {
-            return GetGiftEventsResult.EmptyData
+        return if (response.data.isEmpty()) {
+            GetGiftEventsResult.EmptyData
+        } else {
+            GetGiftEventsResult.FetchingSuccess(response)
         }
-        return GetGiftEventsResult.Failure
     }
 
     fun pagingSourceForTrending(

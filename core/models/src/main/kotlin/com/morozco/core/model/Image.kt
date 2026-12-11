@@ -87,7 +87,9 @@ data class ImageOriginal(
 
 @Serializable
 data class ImageSmall(
-    val url: String?,
+    // Giphy sometimes sends an empty object for a rendition (e.g. "downsized_still": {}),
+    // so `url` must be optional, not just nullable.
+    val url: String? = null,
 )
 
 enum class Rating(

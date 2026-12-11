@@ -96,7 +96,9 @@ class HomePagingSource(
                         },
                 )
             } else {
-                LoadResult.Error(Exception("Something went wrong loading trending images"))
+                LoadResult.Error(
+                    result.getExceptionOrNull() ?: Exception("Something went wrong loading trending images"),
+                )
             }
         } catch (e: IOException) {
             LoadResult.Error(e)
