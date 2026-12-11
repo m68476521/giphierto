@@ -1,10 +1,5 @@
 package com.morozco.presentation.gifdetail
 
-import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.morozco.core.model.GifUser
 import com.morozco.core.model.Image
@@ -39,9 +33,12 @@ import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.presentation.R
 import com.morozco.presentation.common.bleedHorizontally
+import com.morozco.presentation.common.copyToClipboard
 import com.morozco.presentation.common.fullLineItem
 import com.morozco.presentation.common.gridAspectRatio
 import com.morozco.presentation.common.gridUrl
+import com.morozco.presentation.common.heroUrl
+import com.morozco.presentation.common.openUrl
 import kotlinx.coroutines.launch
 
 private const val GRID_COLUMNS = 2
@@ -154,21 +151,6 @@ private fun GifDetailContent(
                 )
             }
         }
-    }
-}
-
-private fun Context.copyToClipboard(
-    label: String,
-    text: String,
-) {
-    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, text))
-}
-
-private fun Context.openUrl(url: String) {
-    try {
-        startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-    } catch (_: ActivityNotFoundException) {
-        // No browser installed: nothing sensible to open, so the tap does nothing.
     }
 }
 

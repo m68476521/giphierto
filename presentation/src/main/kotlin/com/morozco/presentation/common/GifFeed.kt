@@ -25,10 +25,12 @@ internal fun LazyStaggeredGridScope.fullLineItem(
 /**
  * The body of a paged GIF feed (Home, Search results) for each Paging state: skeleton while the first page loads,
  * [errorContent] or [emptyContent] in place of the grid, tiles, then a loading or inline-retry footer.
+ * Tap opens a GIF ([onOpenGif]); long-press previews it ([onPreviewGif], the quick preview sheet).
  */
 internal fun LazyStaggeredGridScope.gifFeed(
     gifs: LazyPagingItems<Image>,
     onOpenGif: (Image) -> Unit,
+    onPreviewGif: (Image) -> Unit,
     errorContent: @Composable (Throwable) -> Unit,
     emptyContent: @Composable () -> Unit,
 ) {
@@ -55,6 +57,7 @@ internal fun LazyStaggeredGridScope.gifFeed(
                         image?.title?.takeIf { it.isNotBlank() }
                             ?: stringResource(R.string.gif_fallback_description),
                     onClick = { image?.let(onOpenGif) },
+                    onLongClick = { image?.let(onPreviewGif) },
                     aspectRatio = image?.gridAspectRatio ?: 1f,
                 )
             }

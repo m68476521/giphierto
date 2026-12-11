@@ -11,6 +11,10 @@ internal val Image.gridUrl: String?
             ?: images?.fixedHeightDownsampled?.url
             ?: images?.original?.url
 
+/** Original-size rendition, for Detail and for sharing the file; grids use the smaller one. */
+internal val Image.heroUrl: String?
+    get() = images?.original?.url ?: images?.fixedWidth?.url
+
 /** Width / height of the grid rendition, so tiles are sized before the GIF loads. */
 internal val Image.gridAspectRatio: Float
     get() {

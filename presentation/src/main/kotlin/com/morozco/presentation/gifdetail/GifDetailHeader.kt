@@ -40,6 +40,7 @@ import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.presentation.R
 import com.morozco.presentation.common.gridAspectRatio
+import com.morozco.presentation.common.heroUrl
 
 // Hero proportions: never taller than 0.6 (w/h) nor flatter than 16:9, so it neither swallows the screen nor
 // shrinks to a strip. The GIF is fitted inside, never cropped.
@@ -48,10 +49,6 @@ private const val MAX_HERO_RATIO = 1.78f
 private val HeroCap = 28.dp
 private val AvatarSize = 32.dp
 private val VerifiedSize = 16.dp
-
-/** Original-size rendition for Detail; grids use the smaller one. */
-internal val Image.heroUrl: String?
-    get() = images?.original?.url ?: images?.fixedWidth?.url
 
 private val Image.heroAspectRatio: Float
     get() {

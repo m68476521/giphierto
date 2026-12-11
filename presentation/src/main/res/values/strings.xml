@@ -106,6 +106,14 @@
     <string name="gif_detail_type_sticker">STICKER</string>
     <string name="gif_detail_clipboard_label">GIF link</string>
 
+    <!-- Quick preview sheet (redesign) -->
+    <string name="quick_preview_save">Save</string>
+    <string name="quick_preview_saved">Saved</string>
+    <string name="quick_preview_share">Share</string>
+    <string name="quick_preview_copy_link">Copy link</string>
+    <string name="quick_preview_link_copied">Copied</string>
+    <string name="quick_preview_open_details">Open details</string>
+
     <!-- Rating sheet -->
     <string name="rating_sheet_title">Content rating</string>
     <string name="rating_sheet_body">Applied to the trending feed.</string>

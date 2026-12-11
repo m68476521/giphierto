@@ -52,6 +52,10 @@ import com.morozco.presentation.common.FeedFilters
 import com.morozco.presentation.common.RatingSheet
 import com.morozco.presentation.common.fullLineItem
 import com.morozco.presentation.common.gifFeed
+import com.morozco.presentation.quickpreview.PreviewQuickPreviewPresentation
+import com.morozco.presentation.quickpreview.QuickPreviewHost
+import com.morozco.presentation.quickpreview.QuickPreviewPresentation
+import com.morozco.presentation.quickpreview.QuickPreviewViewModel
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.text.NumberFormat
@@ -66,6 +70,7 @@ private const val PREVIEW_GIF_COUNT = 6
 @Composable
 fun SearchResultsScreen(
     presentation: SearchResultsPresentation = hiltViewModel<SearchResultsViewModel>(),
+    quickPreview: QuickPreviewPresentation = hiltViewModel<QuickPreviewViewModel>(),
     modifier: Modifier = Modifier,
 ) {
     val state by presentation.uiState.collectAsState()
@@ -114,6 +119,7 @@ fun SearchResultsScreen(
             gifs = gifs,
             gridState = gridState,
             actions = presentation,
+            onPreviewGif = quickPreview::show,
             onSearch = search,
             onMediaTypeSelected = {
                 presentation.selectMediaType(it)
@@ -126,6 +132,8 @@ fun SearchResultsScreen(
             },
         )
     }
+
+    QuickPreviewHost(presentation = quickPreview)
 
     if (showRatingSheet) {
         RatingSheet(
@@ -147,6 +155,7 @@ private fun SearchResultsContent(
     gifs: LazyPagingItems<Image>,
     gridState: LazyStaggeredGridState,
     actions: SearchResultsUIActions,
+    onPreviewGif: (Image) -> Unit,
     onSearch: (String) -> Unit,
     onMediaTypeSelected: (MediaType) -> Unit,
     onRatingClick: () -> Unit,
@@ -180,6 +189,7 @@ private fun SearchResultsContent(
         gifFeed(
             gifs = gifs,
             onOpenGif = actions::openGif,
+            onPreviewGif = onPreviewGif,
             errorContent = { error ->
                 ResultsError(
                     error = error,
@@ -305,7 +315,10 @@ private fun SearchResultsScreenPreview() {
         )
     GiphiertoTheme {
         Surface {
-            SearchResultsScreen(presentation = remember { PreviewSearchResultsPresentation(state, gifs) })
+            SearchResultsScreen(
+                presentation = remember { PreviewSearchResultsPresentation(state, gifs) },
+                quickPreview = remember { PreviewQuickPreviewPresentation() },
+            )
         }
     }
 }
@@ -317,7 +330,10 @@ private fun SearchResultsNoResultsPreview() {
         SearchResultsUIState(query = "xyzzyqq", relatedTags = listOf("funny", "reaction", "wow"), totalCount = 0)
     GiphiertoTheme {
         Surface {
-            SearchResultsScreen(presentation = remember { PreviewSearchResultsPresentation(state, emptyList()) })
+            SearchResultsScreen(
+                presentation = remember { PreviewSearchResultsPresentation(state, emptyList()) },
+                quickPreview = remember { PreviewQuickPreviewPresentation() },
+            )
         }
     }
 }

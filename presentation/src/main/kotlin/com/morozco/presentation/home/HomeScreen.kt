@@ -49,6 +49,10 @@ import com.morozco.presentation.common.FeedFilters
 import com.morozco.presentation.common.RatingSheet
 import com.morozco.presentation.common.fullLineItem
 import com.morozco.presentation.common.gifFeed
+import com.morozco.presentation.quickpreview.PreviewQuickPreviewPresentation
+import com.morozco.presentation.quickpreview.QuickPreviewHost
+import com.morozco.presentation.quickpreview.QuickPreviewPresentation
+import com.morozco.presentation.quickpreview.QuickPreviewViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -65,6 +69,7 @@ private const val PREVIEW_GIF_COUNT = 6
 @Composable
 fun HomeScreen(
     presentation: HomePresentation = hiltViewModel<HomeViewModel>(),
+    quickPreview: QuickPreviewPresentation = hiltViewModel<QuickPreviewViewModel>(),
     modifier: Modifier = Modifier,
     headerActions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -82,6 +87,7 @@ fun HomeScreen(
         gifs = gifs,
         gridState = gridState,
         actions = presentation,
+        onPreviewGif = quickPreview::show,
         onMediaTypeSelected = {
             presentation.selectMediaType(it)
             scrollToTop()
@@ -90,6 +96,8 @@ fun HomeScreen(
         headerActions = headerActions,
         modifier = modifier,
     )
+
+    QuickPreviewHost(presentation = quickPreview)
 
     if (showRatingSheet) {
         RatingSheet(
@@ -110,6 +118,7 @@ private fun HomeContent(
     gifs: LazyPagingItems<Image>,
     gridState: LazyStaggeredGridState,
     actions: HomeUIActions,
+    onPreviewGif: (Image) -> Unit,
     onMediaTypeSelected: (MediaType) -> Unit,
     onRatingClick: () -> Unit,
     headerActions: @Composable RowScope.() -> Unit,
@@ -143,6 +152,7 @@ private fun HomeContent(
         gifFeed(
             gifs = gifs,
             onOpenGif = actions::openGif,
+            onPreviewGif = onPreviewGif,
             errorContent = { error ->
                 FeedError(
                     error = error,
@@ -269,7 +279,10 @@ private fun HomeScreenPreview() {
         }
     GiphiertoTheme {
         Surface {
-            HomeScreen(presentation = remember { PreviewHomePresentation(gifs) })
+            HomeScreen(
+                presentation = remember { PreviewHomePresentation(gifs) },
+                quickPreview = remember { PreviewQuickPreviewPresentation() },
+            )
         }
     }
 }
