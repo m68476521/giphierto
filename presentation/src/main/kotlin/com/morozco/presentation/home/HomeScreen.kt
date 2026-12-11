@@ -5,17 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,34 +28,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.morozco.core.model.Image
 import com.morozco.core.model.MediaType
 import com.morozco.core.model.Rating
-import com.morozco.core.ui.designsystem.components.GifTile
 import com.morozco.core.ui.designsystem.components.GiphiertoFilterChip
 import com.morozco.core.ui.designsystem.components.GiphiertoLiveBadge
-import com.morozco.core.ui.designsystem.components.GiphiertoLoadingFooter
 import com.morozco.core.ui.designsystem.components.GiphiertoMessageState
-import com.morozco.core.ui.designsystem.components.GiphiertoRetryFooter
 import com.morozco.core.ui.designsystem.components.GiphiertoSectionHeader
 import com.morozco.core.ui.designsystem.components.GiphiertoStateTone
-import com.morozco.core.ui.designsystem.components.GiphiertoTonalChip
 import com.morozco.core.ui.designsystem.components.GiphiertoWordmark
-import com.morozco.core.ui.designsystem.components.SKELETON_TILE_COUNT
-import com.morozco.core.ui.designsystem.components.SkeletonGifTile
 import com.morozco.core.ui.designsystem.preview.ThemePreviews
 import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.presentation.R
-import com.morozco.presentation.common.gridAspectRatio
-import com.morozco.presentation.common.gridUrl
+import com.morozco.presentation.common.FeedFilters
+import com.morozco.presentation.common.RatingSheet
+import com.morozco.presentation.common.fullLineItem
+import com.morozco.presentation.common.gifFeed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -136,11 +126,12 @@ private fun HomeContent(
     ) {
         fullLineItem(key = "header") { HomeHeader(headerActions = headerActions) }
         fullLineItem(key = "filters") {
-            HomeFilters(
+            FeedFilters(
                 mediaType = state.mediaType,
                 rating = state.rating,
                 onMediaTypeSelected = onMediaTypeSelected,
                 onRatingClick = onRatingClick,
+                modifier = Modifier.padding(top = GiphiertoTheme.spacing.s),
             )
         }
         if (state.trendingSearches.isNotEmpty()) {
@@ -149,43 +140,20 @@ private fun HomeContent(
             }
         }
         fullLineItem(key = "feed-title") { FeedTitle() }
-        feed(gifs = gifs, actions = actions)
-    }
-}
-
-private fun LazyStaggeredGridScope.fullLineItem(
-    key: String,
-    content: @Composable () -> Unit,
-) {
-    item(key = key, contentType = key, span = StaggeredGridItemSpan.FullLine) { content() }
-}
-
-/** The feed body for each Paging state: skeleton, full-screen error or empty state, tiles, footers. */
-private fun LazyStaggeredGridScope.feed(
-    gifs: LazyPagingItems<Image>,
-    actions: HomeUIActions,
-) {
-    val refresh = gifs.loadState.refresh
-    when {
-        gifs.itemCount == 0 && refresh is LoadState.Loading ->
-            items(count = SKELETON_TILE_COUNT, contentType = { "skeleton" }) { index ->
-                SkeletonGifTile(index = index)
-            }
-
-        gifs.itemCount == 0 && refresh is LoadState.Error ->
-            fullLineItem(key = "error") {
+        gifFeed(
+            gifs = gifs,
+            onOpenGif = actions::openGif,
+            errorContent = { error ->
                 FeedError(
-                    error = refresh.error,
+                    error = error,
                     onRetry = {
                         actions.retry()
                         gifs.retry()
                     },
                     onOpenSaved = actions::openSaved,
                 )
-            }
-
-        gifs.itemCount == 0 && refresh is LoadState.NotLoading ->
-            fullLineItem(key = "empty") {
+            },
+            emptyContent = {
                 GiphiertoMessageState(
                     icon = GiphiertoIcons.NoResults,
                     title = stringResource(R.string.home_empty_title),
@@ -194,30 +162,8 @@ private fun LazyStaggeredGridScope.feed(
                     primaryActionLabel = stringResource(R.string.home_try_again),
                     onPrimaryAction = gifs::refresh,
                 )
-            }
-
-        // No item keys: GIPHY's trending pages can repeat a GIF across offsets, and duplicate keys crash.
-        else ->
-            items(count = gifs.itemCount, contentType = { "gif" }) { index ->
-                val image = gifs[index]
-                GifTile(
-                    model = image?.gridUrl,
-                    contentDescription =
-                        image?.title?.takeIf { it.isNotBlank() }
-                            ?: stringResource(R.string.home_gif_fallback_description),
-                    onClick = { image?.let(actions::openGif) },
-                    aspectRatio = image?.gridAspectRatio ?: 1f,
-                )
-            }
-    }
-
-    when (gifs.loadState.append) {
-        is LoadState.Loading -> fullLineItem(key = "append-loading") { GiphiertoLoadingFooter() }
-        is LoadState.Error ->
-            fullLineItem(key = "append-error") {
-                GiphiertoRetryFooter(message = stringResource(R.string.home_load_more_failed), onRetry = gifs::retry)
-            }
-        is LoadState.NotLoading -> Unit
+            },
+        )
     }
 }
 
@@ -229,39 +175,6 @@ private fun HomeHeader(headerActions: @Composable RowScope.() -> Unit) {
     ) {
         GiphiertoWordmark(modifier = Modifier.weight(1f))
         headerActions()
-    }
-}
-
-@Composable
-private fun HomeFilters(
-    mediaType: MediaType,
-    rating: Rating,
-    onMediaTypeSelected: (MediaType) -> Unit,
-    onRatingClick: () -> Unit,
-) {
-    val ratingDescription = stringResource(R.string.home_rating_chip_description, rating.rating)
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(GiphiertoTheme.spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(top = GiphiertoTheme.spacing.s),
-    ) {
-        GiphiertoFilterChip(
-            label = stringResource(R.string.home_media_gifs),
-            selected = mediaType == MediaType.GIFS,
-            onClick = { onMediaTypeSelected(MediaType.GIFS) },
-        )
-        GiphiertoFilterChip(
-            label = stringResource(R.string.home_media_stickers),
-            selected = mediaType == MediaType.STICKERS,
-            onClick = { onMediaTypeSelected(MediaType.STICKERS) },
-        )
-        Spacer(modifier = Modifier.weight(1f))
-        GiphiertoTonalChip(
-            label = rating.rating,
-            onClick = onRatingClick,
-            trailingIcon = GiphiertoIcons.ChevronDown,
-            modifier = Modifier.semantics { contentDescription = ratingDescription },
-        )
     }
 }
 

@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Shared by feeds (Home, Search results) -->
+    <string name="media_gifs">GIFs</string>
+    <string name="media_stickers">Stickers</string>
+    <string name="rating_chip_description">Content rating: %1$s</string>
+    <string name="gif_load_more_failed">Couldn\'t load more GIFs</string>
+    <string name="gif_fallback_description">GIF</string>
+
     <!-- Home / Trending (redesign) -->
-    <string name="home_media_gifs">GIFs</string>
-    <string name="home_media_stickers">Stickers</string>
-    <string name="home_rating_chip_description">Content rating: %1$s</string>
-    <string name="home_trending_searches">Trending searches</string>
+        <string name="home_trending_searches">Trending searches</string>
     <string name="home_trending_now">Trending now</string>
     <string name="home_offline_title">You\'re offline</string>
     <string name="home_offline_body">We couldn\'t reach GIPHY. Your saved GIFs are still available.</string>
@@ -14,8 +18,6 @@
     <string name="home_empty_body">Try another content rating or check back in a moment.</string>
     <string name="home_try_again">Try again</string>
     <string name="home_go_to_saved">Go to Saved</string>
-    <string name="home_load_more_failed">Couldn\'t load more GIFs</string>
-    <string name="home_gif_fallback_description">GIF</string>
 
     <!-- Explore / Categories (redesign) -->
     <string name="explore_title">Explore</string>
@@ -66,6 +68,26 @@
     <string name="search_home_back">Back</string>
     <string name="search_home_insert_suggestion">Put %1$s in the search field</string>
     <string name="search_home_related_tags">Related tags</string>
+
+    <!-- Search results (redesign) -->
+    <string name="search_results_back">Back</string>
+    <string name="search_results_related">Related</string>
+    <plurals name="search_results_count">
+        <item quantity="one">%1$s result</item>
+        <item quantity="other">%1$s results</item>
+    </plurals>
+    <string name="search_results_no_gifs_title">No GIFs for “%1$s”</string>
+    <string name="search_results_no_stickers_title">No stickers for “%1$s”</string>
+    <string name="search_results_no_results_try">Check the spelling or try one of these:</string>
+    <string name="search_results_no_results_body">Check the spelling or try a different word.</string>
+    <string name="search_results_new_search">New search</string>
+    <string name="search_results_offline_title">You\'re offline</string>
+    <string name="search_results_offline_body">We couldn\'t reach GIPHY. Your saved GIFs are still available.</string>
+    <string name="search_results_error_title">Something went wrong</string>
+    <string name="search_results_error_body">We couldn\'t load these results. Please try again.</string>
+    <string name="search_results_try_again">Try again</string>
+    <string name="search_results_go_to_saved">Go to Saved</string>
+    <string name="search_results_rating_body">Applied to these search results.</string>
 
     <!-- Rating sheet -->
     <string name="rating_sheet_title">Content rating</string>

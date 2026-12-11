@@ -36,8 +36,8 @@ import com.morozco.presentation.detail.DetailScreen
 import com.morozco.presentation.explore.ExploreScreen
 import com.morozco.presentation.favorites.FavoritesScreen
 import com.morozco.presentation.home.HomeScreen
-import com.morozco.presentation.search.SearchScreen
 import com.morozco.presentation.searchhome.SearchHomeScreen
+import com.morozco.presentation.searchresults.SearchResultsScreen
 import kotlin.reflect.typeOf
 
 /** A top-level tab: its nav item and the route it opens. */
@@ -62,8 +62,8 @@ private val TopLevelTabs =
  * New screens replace legacy destinations here one at a time; flipping the flag off always restores
  * the legacy app untouched.
  *
- * Done: design system, app shell, Home / Trending, Explore, Category, Search (idle). Saved, Search results and
- * Detail are still the legacy screens, shown in the new theme.
+ * Done: design system, app shell, Home / Trending, Explore, Category, Search (idle, autocomplete, results).
+ * Saved and Detail are still the legacy screens, shown in the new theme.
  */
 @Composable
 fun RedesignApp(
@@ -133,7 +133,7 @@ private fun RedesignShell(
                 composable<Screen.Categories> { ExploreScreen() }
                 composable<Screen.Favorites> { FavoritesScreen() }
                 composable<Screen.SearchHome> { SearchHomeScreen() }
-                composable<Screen.Search> { SearchScreen() }
+                composable<Screen.Search> { SearchResultsScreen() }
                 composable<Screen.SubCategories> { CategoryScreen() }
                 composable<Screen.DetailItem>(typeMap = mapOf(typeOf<Image>() to Image.NavigationType)) {
                     DetailScreen()

@@ -15,6 +15,7 @@ import com.morozco.presentation.explore.domain.ExploreUseCase
 import com.morozco.presentation.home.domain.HomeFeedUseCase
 import com.morozco.presentation.search.domain.SearchUseCase
 import com.morozco.presentation.searchhome.domain.SearchHomeUseCase
+import com.morozco.presentation.searchresults.domain.SearchResultsUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -60,6 +61,13 @@ class UseCaseModule {
         homeFeed: HomeFeedUseCase,
         explore: ExploreUseCase,
     ): SearchHomeUseCase = SearchHomeUseCase(recentSearches, searchRepository, homeFeed, explore)
+
+    @Provides
+    @Singleton
+    fun provideSearchResultsUseCase(
+        repository: SearchRepository,
+        recentSearches: RecentSearchRepository,
+    ): SearchResultsUseCase = SearchResultsUseCase(repository, recentSearches)
 
     @Provides
     @Singleton

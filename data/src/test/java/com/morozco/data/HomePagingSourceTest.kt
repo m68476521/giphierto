@@ -52,6 +52,7 @@ class HomePagingSourceTest {
             rating: String,
             offset: Int,
             limit: Int,
+            type: String,
         ): NetworkResult<ImageResponse> = error("unused")
 
         override suspend fun getSearchTags(

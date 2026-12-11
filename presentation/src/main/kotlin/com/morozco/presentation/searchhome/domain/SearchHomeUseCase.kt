@@ -2,14 +2,13 @@ package com.morozco.presentation.searchhome.domain
 
 import com.morozco.domain.giftevents.SearchRepository
 import com.morozco.domain.repository.RecentSearchRepository
+import com.morozco.presentation.common.normalizeSearchQuery
 import com.morozco.presentation.explore.ExploreCategory
 import com.morozco.presentation.explore.domain.ExploreUseCase
 import com.morozco.presentation.home.domain.HomeFeedUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
-
-private val Whitespace = Regex("\\s+")
 
 /** Autocomplete for a query: terms that complete it, and tags to refine it. */
 data class SearchSuggestions(
@@ -32,7 +31,7 @@ class SearchHomeUseCase(
         }
 
     /** Trimmed, with inner whitespace collapsed; null when nothing is left to search for. */
-    fun normalizeQuery(query: String): String? = query.trim().replace(Whitespace, " ").takeIf { it.isNotEmpty() }
+    fun normalizeQuery(query: String): String? = normalizeSearchQuery(query)
 
     /** Autocomplete only starts at this many characters. */
     fun wantsSuggestions(normalizedQuery: String): Boolean = normalizedQuery.length >= MIN_SUGGESTION_QUERY_LENGTH

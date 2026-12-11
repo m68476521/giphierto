@@ -1,4 +1,4 @@
-package com.morozco.presentation.home
+package com.morozco.presentation.common
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -36,13 +36,14 @@ internal fun Rating.labelRes(): Int =
         Rating.R -> R.string.rating_r
     }
 
-/** Bottom sheet that picks the content rating (G · PG · PG-13 · R) for the feed. */
+/** Bottom sheet that picks the content rating (G · PG · PG-13 · R). [bodyRes] says what the rating applies to. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RatingSheet(
     selected: Rating,
     onSelect: (Rating) -> Unit,
     onDismiss: () -> Unit,
+    @StringRes bodyRes: Int = R.string.rating_sheet_body,
 ) {
     val spacing = GiphiertoTheme.spacing
     ModalBottomSheet(
@@ -57,7 +58,7 @@ internal fun RatingSheet(
                 modifier = Modifier.padding(horizontal = spacing.xl),
             )
             Text(
-                text = stringResource(R.string.rating_sheet_body),
+                text = stringResource(bodyRes),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = spacing.xl, vertical = spacing.xs),

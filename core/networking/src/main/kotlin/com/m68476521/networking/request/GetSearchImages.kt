@@ -1,5 +1,6 @@
 package com.m68476521.networking.request
 
+import com.morozco.core.model.MediaType
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -17,8 +18,9 @@ data class GetSearchImages(
     val countryCode: String = "US",
     @SerialName("remove_low_contrast")
     val removeLowContrast: Boolean = true,
+    val mediaType: String = MediaType.GIFS.path,
 ) : Request<ImageResponse> {
-    override val path: String = "/v1/gifs/search"
+    override val path: String = "/v1/$mediaType/search"
 
     override val method = RequestMethod.GET
 

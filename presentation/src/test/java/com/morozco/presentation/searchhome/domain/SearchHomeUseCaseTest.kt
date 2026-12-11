@@ -135,6 +135,13 @@ class SearchHomeUseCaseTest {
             limit: Int,
         ): Result<ImageResponse> = error("unused")
 
+        override fun searchPagingSource(
+            query: String,
+            mediaType: MediaType,
+            rating: Rating,
+            onTotalCount: (Int) -> Unit,
+        ): PagingSource<Int, Image> = error("unused")
+
         override fun pagingSourceForSearch(
             search: String,
             offset: Int,

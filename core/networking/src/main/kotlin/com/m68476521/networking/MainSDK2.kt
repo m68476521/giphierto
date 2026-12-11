@@ -93,6 +93,7 @@ class MainSDK2(
         rating: String,
         offset: Int,
         limit: Int,
+        type: String,
     ): NetworkResult<ImageResponse> {
         println("MKE:SEARCH here 001")
         val result =
@@ -103,6 +104,7 @@ class MainSDK2(
                     offset = offset,
                     limit = limit,
                     randomId = UUID.randomUUID().toString(),
+                    mediaType = type,
                 ),
             )
         return result as NetworkResult<ImageResponse>

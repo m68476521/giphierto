@@ -8,6 +8,7 @@ import com.m68476521.networking.request.RelatedData
 import com.m68476521.networking.request.SubCategoryDataResponse
 import com.m68476521.networking.request.TagsResponse
 import com.m68476521.networking.request.TrendingSearchesResponse
+import com.morozco.core.model.MediaType
 
 interface MainAPIInterface {
     /** [type] is the media family path segment (see `MediaType.path`), not the rating. */
@@ -28,11 +29,13 @@ interface MainAPIInterface {
         type: String,
     ): NetworkResult<RandomGifResponse>
 
+    /** [type] is the media family path segment (see `MediaType.path`). */
     suspend fun search2(
         search: String,
         rating: String,
         offset: Int,
         limit: Int,
+        type: String = MediaType.GIFS.path,
     ): NetworkResult<ImageResponse>
 
     suspend fun getSearchTags(
