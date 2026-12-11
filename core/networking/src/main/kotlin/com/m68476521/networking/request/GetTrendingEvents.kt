@@ -1,6 +1,7 @@
 package com.m68476521.networking.request
 
 import com.morozco.core.model.Image
+import com.morozco.core.model.MediaType
 import com.morozco.core.model.Pagination
 import com.morozco.core.model.Rating
 import kotlinx.serialization.KSerializer
@@ -11,10 +12,11 @@ data class GetTrendingEvents(
     val rating: String = Rating.PG_13.rating,
     val offset: Int,
     val limit: Int,
+    val mediaType: String = MediaType.GIFS.path,
 //    val count: Int = 20,
 //    val total_count: Int = 25
 ) : Request<ImageResponse> {
-    override val path: String = "/v1/gifs/trending"
+    override val path: String = "/v1/$mediaType/trending"
 
     override val method = RequestMethod.GET
 

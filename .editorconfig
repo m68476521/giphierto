@@ -8,6 +8,8 @@ indent_style = space
 indent_size = 4
 
 [*.{kt,kts}]
+# Same limit as detekt's MaxLineLength, so ktlintFormat never joins lines that detekt then rejects.
+max_line_length = 120
 # Add your specific Kotlin ktlint rules here
 ktlint_standard_no-wildcard-imports = disabled
 # Tells Ktlint to bypass the function lowercase naming rule for Composable UI functions

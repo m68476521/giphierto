@@ -9,6 +9,7 @@ import com.m68476521.networking.request.GetRelated
 import com.m68476521.networking.request.GetSearchImages
 import com.m68476521.networking.request.GetSubCategories
 import com.m68476521.networking.request.GetTrendingEvents
+import com.m68476521.networking.request.GetTrendingSearches
 import com.m68476521.networking.request.ImageResponse
 import com.m68476521.networking.request.NetworkResponse
 import com.m68476521.networking.request.NetworkResult
@@ -18,6 +19,7 @@ import com.m68476521.networking.request.RelatedData
 import com.m68476521.networking.request.Request
 import com.m68476521.networking.request.RequestMethod
 import com.m68476521.networking.request.SubCategoryDataResponse
+import com.m68476521.networking.request.TrendingSearchesResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.HttpRequestBuilder
@@ -37,6 +39,7 @@ import io.ktor.http.isSuccess
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import java.nio.channels.UnresolvedAddressException
 import java.util.UUID
 import kotlin.math.min
 
@@ -54,10 +57,14 @@ class MainSDK2(
     ): NetworkResult<ImageResponse> {
         println("MKE90002")
         println("MKE90002 MKE200 MKE here on GetTrending $type, $offset, $limit")
-        val result = executeRequest(GetTrendingEvents(type, offset, limit))
+        val result =
+            executeRequest(GetTrendingEvents(rating = rating, offset = offset, limit = limit, mediaType = type))
 
         return result as NetworkResult<ImageResponse>
     }
+
+    override suspend fun getTrendingSearches(): NetworkResult<TrendingSearchesResponse> =
+        executeRequest(GetTrendingSearches) as NetworkResult<TrendingSearchesResponse>
 
     override suspend fun getCategories(): NetworkResult<CategoryData> {
         val result = executeRequest(GetCategories2)
@@ -158,28 +165,30 @@ class MainSDK2(
 
         try {
             val response =
-                when (request.method) {
-                    RequestMethod.GET -> client.get(request.path, block = requestBuilder)
-                    RequestMethod.POST ->
-                        client.post(
-                            environment.baseURL + request.path,
-                        )
+                rethrowingConnectivityErrors {
+                    when (request.method) {
+                        RequestMethod.GET -> client.get(request.path, block = requestBuilder)
+                        RequestMethod.POST ->
+                            client.post(
+                                environment.baseURL + request.path,
+                            )
 
-                    RequestMethod.PUT -> client.put(environment.baseURL + request.path)
-                    RequestMethod.DELETE ->
-                        client.delete(
-                            environment.baseURL + request.path,
-                        )
+                        RequestMethod.PUT -> client.put(environment.baseURL + request.path)
+                        RequestMethod.DELETE ->
+                            client.delete(
+                                environment.baseURL + request.path,
+                            )
 
-                    RequestMethod.PATCH ->
-                        client.patch(
-                            environment.baseURL + request.path,
-                        )
+                        RequestMethod.PATCH ->
+                            client.patch(
+                                environment.baseURL + request.path,
+                            )
 
-                    RequestMethod.HEAD ->
-                        client.head(
-                            environment.baseURL + request.path,
-                        )
+                        RequestMethod.HEAD ->
+                            client.head(
+                                environment.baseURL + request.path,
+                            )
+                    }
                 }
 
             if (response.status.isSuccess()) {
@@ -208,6 +217,17 @@ class MainSDK2(
         }
     }
 }
+
+/**
+ * Ktor's CIO engine reports "no network" (DNS failure) as [UnresolvedAddressException], which is not an
+ * [IOException]. Rethrow it as one so `executeRequest` returns an Error instead of crashing the app.
+ */
+private suspend fun <T> rethrowingConnectivityErrors(block: suspend () -> T): T =
+    try {
+        block()
+    } catch (e: UnresolvedAddressException) {
+        throw IOException("Unable to resolve host", e)
+    }
 
 object LogUtils {
     private const val MAX_LOG_SIZE = 4000

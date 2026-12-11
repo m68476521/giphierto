@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home / Trending (redesign) -->
+    <string name="home_media_gifs">GIFs</string>
+    <string name="home_media_stickers">Stickers</string>
+    <string name="home_rating_chip_description">Content rating: %1$s</string>
+    <string name="home_trending_searches">Trending searches</string>
+    <string name="home_trending_now">Trending now</string>
+    <string name="home_offline_title">You\'re offline</string>
+    <string name="home_offline_body">We couldn\'t reach GIPHY. Your saved GIFs are still available.</string>
+    <string name="home_error_title">Something went wrong</string>
+    <string name="home_error_body">We couldn\'t load trending GIFs. Please try again.</string>
+    <string name="home_empty_title">Nothing trending right now</string>
+    <string name="home_empty_body">Try another content rating or check back in a moment.</string>
+    <string name="home_try_again">Try again</string>
+    <string name="home_go_to_saved">Go to Saved</string>
+    <string name="home_load_more_failed">Couldn\'t load more GIFs</string>
+    <string name="home_gif_fallback_description">GIF</string>
+
+    <!-- Rating sheet -->
+    <string name="rating_sheet_title">Content rating</string>
+    <string name="rating_sheet_body">Applied to the trending feed.</string>
+    <string name="rating_g">G · All audiences</string>
+    <string name="rating_pg">PG · Mild content</string>
+    <string name="rating_pg13">PG-13 · Teens and up</string>
+    <string name="rating_r">R · Adults only</string>
+</resources>

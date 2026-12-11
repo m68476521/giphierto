@@ -6,6 +6,8 @@ import com.m68476521.networking.request.ImageResponse
 import com.m68476521.networking.request.RelatedData
 import com.morozco.core.model.Data
 import com.morozco.core.model.Image
+import com.morozco.core.model.MediaType
+import com.morozco.core.model.Rating
 
 interface HomeRepository {
     suspend fun getTrending(
@@ -19,6 +21,14 @@ interface HomeRepository {
         pagination: Int,
         limit: Int,
     ): PagingSource<Int, Image>
+
+    /** Trending feed for the redesigned Home: real media type and rating, offset-based paging. */
+    fun trendingPagingSource(
+        mediaType: MediaType,
+        rating: Rating,
+    ): PagingSource<Int, Image>
+
+    suspend fun getTrendingSearches(): Result<List<String>>
 
     suspend fun getCategories(): Result<CategoryData>
 

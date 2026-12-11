@@ -5,14 +5,18 @@ import com.m68476521.networking.request.ImageResponse
 import com.m68476521.networking.request.NetworkResult
 import com.m68476521.networking.request.RelatedData
 import com.m68476521.networking.request.SubCategoryDataResponse
+import com.m68476521.networking.request.TrendingSearchesResponse
 
 interface MainAPIInterface {
+    /** [type] is the media family path segment (see `MediaType.path`), not the rating. */
     suspend fun getTrending(
         rating: String,
         type: String,
         offset: Int,
         limit: Int,
     ): NetworkResult<ImageResponse>
+
+    suspend fun getTrendingSearches(): NetworkResult<TrendingSearchesResponse>
 
     suspend fun getCategories(): NetworkResult<CategoryData>
 

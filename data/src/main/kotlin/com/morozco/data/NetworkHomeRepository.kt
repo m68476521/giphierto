@@ -12,9 +12,12 @@ import com.m68476521.networking.request.RelatedData
 import com.m68476521.networking.request.toResult
 import com.morozco.core.model.Data
 import com.morozco.core.model.Image
+import com.morozco.core.model.MediaType
+import com.morozco.core.model.Rating
 import com.morozco.domain.giftevents.HomeRepository
 import java.io.IOException
 
+// The legacy dashboard passes the rating in its `type` parameter (e.g. "PG-13"); it always shows GIFs.
 class NetworkHomeRepository(
     private val api: MainAPIInterface,
 ) : HomeRepository {
@@ -25,8 +28,8 @@ class NetworkHomeRepository(
     ): Result<ImageResponse> =
         api
             .getTrending(
-                rating = "",
-                type = type,
+                rating = type,
+                type = MediaType.GIFS.path,
                 offset = pagination,
                 limit = limit,
             ).toResult()
@@ -37,11 +40,25 @@ class NetworkHomeRepository(
         limit: Int,
     ): PagingSource<Int, Image> =
         HomePagingSource(
-            type = type,
-            pagination = pagination,
-            limit = limit,
+            rating = type,
+            mediaType = MediaType.GIFS.path,
+            startOffset = pagination,
             api = api,
         )
+
+    override fun trendingPagingSource(
+        mediaType: MediaType,
+        rating: Rating,
+    ): PagingSource<Int, Image> =
+        HomePagingSource(
+            rating = rating.rating,
+            mediaType = mediaType.path,
+            startOffset = 0,
+            api = api,
+        )
+
+    override suspend fun getTrendingSearches(): Result<List<String>> =
+        api.getTrendingSearches().toResult().map { it.data }
 
     override suspend fun getCategories(): Result<CategoryData> = api.getCategories().toResult()
 
@@ -54,9 +71,9 @@ class NetworkHomeRepository(
 }
 
 class HomePagingSource(
-    private val type: String,
-    private val pagination: Int,
-    private val limit: Int,
+    private val rating: String,
+    private val mediaType: String,
+    private val startOffset: Int,
     private val api: MainAPIInterface,
 ) : PagingSource<Int, Image>() {
     override fun getRefreshKey(state: PagingState<Int, Image>): Int? = state.anchorPosition
@@ -64,11 +81,11 @@ class HomePagingSource(
     @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Image> =
         try {
-            val position = params.key ?: pagination
+            val position = params.key ?: startOffset
             val result =
                 api.getTrending(
-                    rating = "",
-                    type = type,
+                    rating = rating,
+                    type = mediaType,
                     offset = position,
                     limit = params.loadSize,
                 )
@@ -81,7 +98,7 @@ class HomePagingSource(
                 LoadResult.Page(
                     data = response.data,
                     prevKey =
-                        if (position == pagination) {
+                        if (position == startOffset) {
                             null
                         } else {
                             position - response.pagination.count

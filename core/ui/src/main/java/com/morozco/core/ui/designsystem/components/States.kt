@@ -97,7 +97,7 @@ fun SkeletonBox(
 fun SkeletonGifGrid(
     modifier: Modifier = Modifier,
     columns: Int = 2,
-    tileCount: Int = SkeletonAspectRatios.size,
+    tileCount: Int = SKELETON_TILE_COUNT,
 ) {
     val spacing = GiphiertoTheme.spacing
     LazyVerticalStaggeredGrid(
@@ -107,11 +107,24 @@ fun SkeletonGifGrid(
         userScrollEnabled = false,
         modifier = modifier.semantics { contentDescription = "Loading" },
     ) {
-        items(count = tileCount) { index ->
-            SkeletonBox(modifier = Modifier.aspectRatio(SkeletonAspectRatios[index % SkeletonAspectRatios.size]))
-        }
+        items(count = tileCount) { index -> SkeletonGifTile(index = index) }
     }
 }
+
+/**
+ * One loading tile. [index] picks from a fixed set of shapes so a loading grid looks like a staggered feed.
+ * Use it to put skeletons inside a screen's own lazy grid; [SkeletonGifGrid] is the standalone version.
+ */
+@Composable
+fun SkeletonGifTile(
+    index: Int,
+    modifier: Modifier = Modifier,
+) {
+    SkeletonBox(modifier = modifier.aspectRatio(SkeletonAspectRatios[index % SkeletonAspectRatios.size]))
+}
+
+/** How many skeleton tiles fill a phone screen. */
+const val SKELETON_TILE_COUNT = 8
 
 /**
  * Full-screen empty / error / offline / no-results state. Every state offers a way forward:

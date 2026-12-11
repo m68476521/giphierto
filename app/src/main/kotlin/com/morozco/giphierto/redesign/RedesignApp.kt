@@ -1,22 +1,68 @@
 package com.morozco.giphierto.redesign
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import com.m68476521.giphiertwo.giphierApp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.morozco.core.model.Image
+import com.morozco.core.model.Screen
+import com.morozco.core.ui.designsystem.components.GiphiertoNavItem
+import com.morozco.core.ui.designsystem.components.GiphiertoNavigationBar
+import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
+import com.morozco.domain.navigation.NavigationEvent
 import com.morozco.domain.navigation.Navigator
+import com.morozco.presentation.categories.CategoriesScreen
+import com.morozco.presentation.detail.DetailScreen
+import com.morozco.presentation.favorites.FavoritesScreen
+import com.morozco.presentation.home.HomeScreen
+import com.morozco.presentation.search.SearchScreen
+import com.morozco.presentation.subcategories.SubCategoriesScreen
+import kotlin.reflect.typeOf
+
+/** A top-level tab: its nav item and the route it opens. */
+private data class TopLevelTab(
+    val item: GiphiertoNavItem,
+    val route: Screen,
+)
+
+// Search joins as a tab once the redesigned Search screen exists (REDESIGN_PLAN.md Phase 4).
+private val TopLevelTabs =
+    listOf(
+        TopLevelTab(GiphiertoNavItem("Home", GiphiertoIcons.Home, GiphiertoIcons.HomeSelected), Screen.Dashboard),
+        TopLevelTab(
+            GiphiertoNavItem("Explore", GiphiertoIcons.Explore, GiphiertoIcons.ExploreSelected),
+            Screen.Categories,
+        ),
+        TopLevelTab(GiphiertoNavItem("Saved", GiphiertoIcons.Saved, GiphiertoIcons.SavedSelected), Screen.Favorites),
+    )
 
 /**
  * Root of the redesign (design/redesign/REDESIGN_PLAN.md), shown when FeatureFlag.NEW_DESIGN is on.
- * Every redesign phase lands behind this entry point (Phase 1 theme, Phase 2 app shell, then screens),
- * so the legacy tree stays untouched and flipping the flag off always restores it.
+ * New screens replace legacy destinations here one at a time; flipping the flag off always restores
+ * the legacy app untouched.
  *
- * The design system (`:core:ui` designsystem package) is in place. TODO(redesign): replace the legacy
- *  shell with the new app shell and screens; until then the legacy screens render in the new theme.
+ * Done: design system, app shell, Home / Trending. Explore, Saved, Search results and Detail are still the
+ * legacy screens, shown in the new theme.
  */
 @Composable
 fun RedesignApp(
@@ -24,11 +70,87 @@ fun RedesignApp(
     onToggleDesign: (() -> Unit)?,
 ) {
     GiphiertoTheme {
-        giphierApp(navigator = navigator, onToggleDesign = onToggleDesign, isNewDesign = true)
+        RedesignShell(navigator = navigator, onToggleDesign = onToggleDesign)
     }
 }
 
-/** Debug-only top bar action that flips FeatureFlag.NEW_DESIGN. A filled icon means the redesign is on. */
+@Composable
+private fun RedesignShell(
+    navigator: Navigator,
+    onToggleDesign: (() -> Unit)?,
+    navController: NavHostController = rememberNavController(),
+) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val destination = backStackEntry?.destination
+    // Detail is immersive: no bottom bar.
+    val showBottomBar = destination?.hasRoute<Screen.DetailItem>() != true
+    // Pushed screens (Search results, Subcategories) keep the tab they were opened from highlighted.
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(destination) {
+        val tab = TopLevelTabs.indexOfFirst { destination?.hasRoute(it.route::class) == true }
+        if (tab >= 0) selectedTab = tab
+    }
+
+    LaunchedEffect(navigator, navController) {
+        navigator.navigationEvents.collect { event ->
+            when (event) {
+                is NavigationEvent.NavigateBack -> navController.popBackStack()
+                is NavigationEvent.NavigateTo -> {
+                    val screen = event.screen as? Screen ?: return@collect
+                    if (TopLevelTabs.any { it.route == screen }) {
+                        navController.navigateToTab(screen)
+                    } else {
+                        navController.navigate(screen)
+                    }
+                }
+            }
+        }
+    }
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar) {
+                GiphiertoNavigationBar(
+                    items = TopLevelTabs.map { it.item },
+                    selectedIndex = selectedTab,
+                    onSelect = { index -> navController.navigateToTab(TopLevelTabs[index].route) },
+                )
+            }
+        },
+    ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            NavHost(navController = navController, startDestination = Screen.Dashboard) {
+                composable<Screen.Dashboard> {
+                    HomeScreen(
+                        headerActions = {
+                            if (onToggleDesign != null) {
+                                DesignToggleAction(isNewDesign = true, onToggle = onToggleDesign)
+                            }
+                        },
+                    )
+                }
+                composable<Screen.Categories> { CategoriesScreen() }
+                composable<Screen.Favorites> { FavoritesScreen() }
+                composable<Screen.Search> { SearchScreen() }
+                composable<Screen.SubCategories> { SubCategoriesScreen() }
+                composable<Screen.DetailItem>(typeMap = mapOf(typeOf<Image>() to Image.NavigationType)) {
+                    DetailScreen()
+                }
+            }
+        }
+    }
+}
+
+/** Switches tabs without stacking duplicates, keeping each tab's own back stack and scroll position. */
+private fun NavHostController.navigateToTab(route: Screen) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+/** Debug-only action that flips FeatureFlag.NEW_DESIGN. A filled icon means the redesign is on. */
 @Composable
 fun DesignToggleAction(
     isNewDesign: Boolean,

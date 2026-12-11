@@ -78,6 +78,9 @@ data class SubImage(
     val previewGif: ImageSmall? = null,
     @SerialName("fixed_height")
     val fixedHeight: ImageOriginal? = null,
+    // 200px-wide rendition with dimensions: grids size tiles from it so they don't reflow while loading.
+    @SerialName("fixed_width")
+    val fixedWidth: ImageData? = null,
 )
 
 @Serializable
@@ -96,7 +99,7 @@ enum class Rating(
     val rating: String,
 ) {
     G("G"),
-    P("P"),
+    PG("PG"),
     PG_13("PG-13"),
     R("R"),
 }
