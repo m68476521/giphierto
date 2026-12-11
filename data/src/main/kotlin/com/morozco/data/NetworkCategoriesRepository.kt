@@ -10,6 +10,9 @@ import com.m68476521.networking.request.CategoryData
 import com.m68476521.networking.request.SubCategoryDataResponse
 import com.m68476521.networking.request.toResult
 import com.morozco.core.model.Data
+import com.morozco.core.model.Image
+import com.morozco.core.model.MediaType
+import com.morozco.core.model.Rating
 import com.morozco.core.model.SubCategoryData
 import com.morozco.domain.giftevents.CategoriesRepository
 import java.io.IOException
@@ -18,6 +21,11 @@ class NetworkCategoriesRepository(
     private val api: MainAPIInterface,
 ) : CategoriesRepository {
     override suspend fun getCategories(): Result<CategoryData> = api.getCategories().toResult()
+
+    override suspend fun getRandom(
+        mediaType: MediaType,
+        rating: Rating,
+    ): Result<Image> = api.getRandom(rating = rating.rating, type = mediaType.path).toResult().map { it.data }
 
     override fun pagingSourceForCategories(): PagingSource<Int, Data> = CategoriesPagingSource(limit = 25, api = api)
 

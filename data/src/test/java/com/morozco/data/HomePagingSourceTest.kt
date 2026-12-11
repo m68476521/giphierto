@@ -5,6 +5,7 @@ import com.m68476521.networking.MainAPIInterface
 import com.m68476521.networking.request.CategoryData
 import com.m68476521.networking.request.ImageResponse
 import com.m68476521.networking.request.NetworkResult
+import com.m68476521.networking.request.RandomGifResponse
 import com.m68476521.networking.request.RelatedData
 import com.m68476521.networking.request.SubCategoryDataResponse
 import com.m68476521.networking.request.TrendingSearchesResponse
@@ -39,6 +40,11 @@ class HomePagingSourceTest {
         override suspend fun getTrendingSearches(): NetworkResult<TrendingSearchesResponse> = error("unused")
 
         override suspend fun getCategories(): NetworkResult<CategoryData> = error("unused")
+
+        override suspend fun getRandom(
+            rating: String,
+            type: String,
+        ): NetworkResult<RandomGifResponse> = error("unused")
 
         override suspend fun search2(
             search: String,

@@ -9,6 +9,7 @@ import com.morozco.domain.repository.LocalImageRepository
 import com.morozco.domain.repository.SaveImageUseCase
 import com.morozco.presentation.categories.domain.CategoriesUseCase
 import com.morozco.presentation.dashboard.domain.HomeUseCase
+import com.morozco.presentation.explore.domain.ExploreUseCase
 import com.morozco.presentation.home.domain.HomeFeedUseCase
 import com.morozco.presentation.search.domain.SearchUseCase
 import dagger.Module
@@ -39,6 +40,10 @@ class UseCaseModule {
     @Provides
     @Singleton
     fun provideCategoriesUseCase(repository: CategoriesRepository): CategoriesUseCase = CategoriesUseCase(repository)
+
+    @Provides
+    @Singleton
+    fun provideExploreUseCase(repository: CategoriesRepository): ExploreUseCase = ExploreUseCase(repository)
 
     @Provides
     @Singleton

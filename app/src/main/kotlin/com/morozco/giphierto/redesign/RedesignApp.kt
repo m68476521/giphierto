@@ -31,8 +31,8 @@ import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.domain.navigation.NavigationEvent
 import com.morozco.domain.navigation.Navigator
-import com.morozco.presentation.categories.CategoriesScreen
 import com.morozco.presentation.detail.DetailScreen
+import com.morozco.presentation.explore.ExploreScreen
 import com.morozco.presentation.favorites.FavoritesScreen
 import com.morozco.presentation.home.HomeScreen
 import com.morozco.presentation.search.SearchScreen
@@ -61,8 +61,8 @@ private val TopLevelTabs =
  * New screens replace legacy destinations here one at a time; flipping the flag off always restores
  * the legacy app untouched.
  *
- * Done: design system, app shell, Home / Trending. Explore, Saved, Search results and Detail are still the
- * legacy screens, shown in the new theme.
+ * Done: design system, app shell, Home / Trending, Explore. Subcategories, Saved, Search results and Detail are
+ * still the legacy screens, shown in the new theme.
  */
 @Composable
 fun RedesignApp(
@@ -129,7 +129,7 @@ private fun RedesignShell(
                         },
                     )
                 }
-                composable<Screen.Categories> { CategoriesScreen() }
+                composable<Screen.Categories> { ExploreScreen() }
                 composable<Screen.Favorites> { FavoritesScreen() }
                 composable<Screen.Search> { SearchScreen() }
                 composable<Screen.SubCategories> { SubCategoriesScreen() }

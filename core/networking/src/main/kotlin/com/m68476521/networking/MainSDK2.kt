@@ -5,6 +5,7 @@ import android.util.Log
 import com.m68476521.networking.request.CategoryData
 import com.m68476521.networking.request.Environment
 import com.m68476521.networking.request.GetCategories2
+import com.m68476521.networking.request.GetRandomGif
 import com.m68476521.networking.request.GetRelated
 import com.m68476521.networking.request.GetSearchImages
 import com.m68476521.networking.request.GetSubCategories
@@ -15,6 +16,7 @@ import com.m68476521.networking.request.NetworkResponse
 import com.m68476521.networking.request.NetworkResult
 import com.m68476521.networking.request.NetworkResult.Error
 import com.m68476521.networking.request.NetworkResult.Success
+import com.m68476521.networking.request.RandomGifResponse
 import com.m68476521.networking.request.RelatedData
 import com.m68476521.networking.request.Request
 import com.m68476521.networking.request.RequestMethod
@@ -76,6 +78,12 @@ class MainSDK2(
         println("MKE result: $result")
         return result as NetworkResult<CategoryData>
     }
+
+    override suspend fun getRandom(
+        rating: String,
+        type: String,
+    ): NetworkResult<RandomGifResponse> =
+        executeRequest(GetRandomGif(rating = rating, mediaType = type)) as NetworkResult<RandomGifResponse>
 
     override suspend fun search2(
         search: String,

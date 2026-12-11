@@ -3,6 +3,7 @@ package com.m68476521.networking
 import com.m68476521.networking.request.CategoryData
 import com.m68476521.networking.request.ImageResponse
 import com.m68476521.networking.request.NetworkResult
+import com.m68476521.networking.request.RandomGifResponse
 import com.m68476521.networking.request.RelatedData
 import com.m68476521.networking.request.SubCategoryDataResponse
 import com.m68476521.networking.request.TrendingSearchesResponse
@@ -19,6 +20,12 @@ interface MainAPIInterface {
     suspend fun getTrendingSearches(): NetworkResult<TrendingSearchesResponse>
 
     suspend fun getCategories(): NetworkResult<CategoryData>
+
+    /** [type] is the media family path segment (see `MediaType.path`). */
+    suspend fun getRandom(
+        rating: String,
+        type: String,
+    ): NetworkResult<RandomGifResponse>
 
     suspend fun search2(
         search: String,

@@ -17,6 +17,25 @@
     <string name="home_load_more_failed">Couldn\'t load more GIFs</string>
     <string name="home_gif_fallback_description">GIF</string>
 
+    <!-- Explore / Categories (redesign) -->
+    <string name="explore_title">Explore</string>
+    <string name="explore_subtitle">Browse GIPHY by category</string>
+    <string name="explore_shuffle">Surprise me with a random GIF</string>
+    <string name="explore_shuffle_failed">Couldn\'t find a random GIF. Try again.</string>
+    <string name="explore_featured">FEATURED</string>
+    <plurals name="explore_topic_count">
+        <item quantity="one">%1$d topic</item>
+        <item quantity="other">%1$d topics</item>
+    </plurals>
+    <string name="explore_offline_title">You\'re offline</string>
+    <string name="explore_offline_body">We couldn\'t reach GIPHY. Your saved GIFs are still available.</string>
+    <string name="explore_error_title">Something went wrong</string>
+    <string name="explore_error_body">We couldn\'t load categories. Please try again.</string>
+    <string name="explore_empty_title">No categories right now</string>
+    <string name="explore_empty_body">GIPHY didn\'t return any categories. Check back in a moment.</string>
+    <string name="explore_try_again">Try again</string>
+    <string name="explore_go_to_saved">Go to Saved</string>
+
     <!-- Rating sheet -->
     <string name="rating_sheet_title">Content rating</string>
     <string name="rating_sheet_body">Applied to the trending feed.</string>
