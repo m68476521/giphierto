@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,8 +40,12 @@ import androidx.navigation.compose.rememberNavController
 import com.m68476521.giphiertwo.ui.theme.GiphiertwoTheme
 import com.morozco.core.model.Image
 import com.morozco.core.model.Screen
+import com.morozco.domain.featureflags.FeatureFlag
+import com.morozco.domain.featureflags.FeatureFlagRepository
 import com.morozco.domain.navigation.NavigationEvent
 import com.morozco.domain.navigation.Navigator
+import com.morozco.giphierto.redesign.DesignToggleAction
+import com.morozco.giphierto.redesign.RedesignApp
 import com.morozco.presentation.categories.CategoriesScreen
 import com.morozco.presentation.dashboard.DashboardScreen
 import com.morozco.presentation.detail.DetailScreen
@@ -56,21 +61,42 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var navigator: Navigator
 
+    @Inject
+    lateinit var featureFlags: FeatureFlagRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            GiphiertwoTheme {
-                giphierApp(navigator = navigator)
+            val isNewDesign by featureFlags
+                .observe(FeatureFlag.NEW_DESIGN)
+                .collectAsState(initial = featureFlags.isEnabled(FeatureFlag.NEW_DESIGN))
+            val onToggleDesign: (() -> Unit)? =
+                if (featureFlags.overridesAllowed) {
+                    { featureFlags.setOverride(FeatureFlag.NEW_DESIGN, !isNewDesign) }
+                } else {
+                    null
+                }
+
+            if (isNewDesign) {
+                RedesignApp(navigator = navigator, onToggleDesign = onToggleDesign)
+            } else {
+                GiphiertwoTheme {
+                    giphierApp(navigator = navigator, onToggleDesign = onToggleDesign)
+                }
             }
         }
     }
 }
 
+// Legacy app shell, shown while FeatureFlag.NEW_DESIGN is off.
+// Don't build new design work here; it goes in RedesignApp.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun giphierApp(
+internal fun giphierApp(
     navigator: Navigator,
+    onToggleDesign: (() -> Unit)?,
+    isNewDesign: Boolean = false,
     navController: NavHostController = rememberNavController(),
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -82,7 +108,7 @@ private fun giphierApp(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            giphierTopAppBar(navController, canPop)
+            giphierTopAppBar(navController, canPop, isNewDesign, onToggleDesign)
         },
         bottomBar = {
             giphierBottomAppBar(navController, selectedScreen)
@@ -133,6 +159,8 @@ private fun giphierApp(
 private fun giphierTopAppBar(
     navController: NavHostController,
     canPop: Boolean,
+    isNewDesign: Boolean,
+    onToggleDesign: (() -> Unit)?,
 ) {
     CenterAlignedTopAppBar(
         colors =
@@ -145,6 +173,11 @@ private fun giphierTopAppBar(
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                 }
+            }
+        },
+        actions = {
+            if (onToggleDesign != null) {
+                DesignToggleAction(isNewDesign = isNewDesign, onToggle = onToggleDesign)
             }
         },
         /*
