@@ -54,6 +54,16 @@
     <string name="category_try_again">Try again</string>
     <string name="category_go_to_saved">Go to Saved</string>
 
+    <!-- Search tab, idle (redesign) -->
+    <string name="search_home_placeholder">Search GIPHY</string>
+    <string name="search_home_clear_query">Clear search</string>
+    <string name="search_home_recent">Recent</string>
+    <string name="search_home_clear_all">Clear all</string>
+    <string name="search_home_remove_recent">Remove %1$s from recent searches</string>
+    <string name="search_home_trending">Trending searches</string>
+    <string name="search_home_browse_categories">Browse categories</string>
+    <string name="search_home_see_all">See all</string>
+
     <!-- Rating sheet -->
     <string name="rating_sheet_title">Content rating</string>
     <string name="rating_sheet_body">Applied to the trending feed.</string>

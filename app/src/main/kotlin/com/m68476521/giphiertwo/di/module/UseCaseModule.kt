@@ -6,6 +6,7 @@ import com.morozco.domain.giftevents.GiftUseCase
 import com.morozco.domain.giftevents.HomeRepository
 import com.morozco.domain.giftevents.SearchRepository
 import com.morozco.domain.repository.LocalImageRepository
+import com.morozco.domain.repository.RecentSearchRepository
 import com.morozco.domain.repository.SaveImageUseCase
 import com.morozco.presentation.categories.domain.CategoriesUseCase
 import com.morozco.presentation.category.domain.CategoryUseCase
@@ -13,6 +14,7 @@ import com.morozco.presentation.dashboard.domain.HomeUseCase
 import com.morozco.presentation.explore.domain.ExploreUseCase
 import com.morozco.presentation.home.domain.HomeFeedUseCase
 import com.morozco.presentation.search.domain.SearchUseCase
+import com.morozco.presentation.searchhome.domain.SearchHomeUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -49,6 +51,14 @@ class UseCaseModule {
     @Provides
     @Singleton
     fun provideCategoryUseCase(repository: CategoriesRepository): CategoryUseCase = CategoryUseCase(repository)
+
+    @Provides
+    @Singleton
+    fun provideSearchHomeUseCase(
+        recentSearches: RecentSearchRepository,
+        homeFeed: HomeFeedUseCase,
+        explore: ExploreUseCase,
+    ): SearchHomeUseCase = SearchHomeUseCase(recentSearches, homeFeed, explore)
 
     @Provides
     @Singleton

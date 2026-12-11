@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.morozco.core.ui.designsystem.preview.GiphiertoPreview
@@ -39,7 +40,8 @@ private const val SUBTITLE_ALPHA = 0.85f
  * A category on top of its preview GIF, with a bottom scrim so the label is always legible.
  *
  * [featured] makes the hero variant (taller, larger title) and shows [featuredLabel] as a pill in the top-start
- * corner. The GIF is decorative: the title is the card's accessible name.
+ * corner. [height] overrides the variant's default (the Search tab's carousel uses smaller cards). The GIF is
+ * decorative: the title is the card's accessible name.
  */
 @Composable
 fun CategoryCard(
@@ -50,6 +52,7 @@ fun CategoryCard(
     modifier: Modifier = Modifier,
     featured: Boolean = false,
     featuredLabel: String? = null,
+    height: Dp = if (featured) FeaturedCategoryCardHeight else CategoryCardHeight,
 ) {
     val spacing = GiphiertoTheme.spacing
     val onMedia = GiphiertoTheme.extendedColors.onMedia
@@ -57,7 +60,7 @@ fun CategoryCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(if (featured) FeaturedCategoryCardHeight else CategoryCardHeight)
+                .height(height)
                 .clip(MaterialTheme.shapes.large)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(role = Role.Button, onClick = onClick),

@@ -12,6 +12,10 @@ sealed class Screen {
         val word: String,
     ) : Screen()
 
+    /** The Search tab: search field, recent and trending searches. Results open as [Search]. */
+    @Serializable
+    data object SearchHome : Screen()
+
     @Serializable
     data object Categories : Screen()
 
