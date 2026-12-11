@@ -36,14 +36,13 @@ internal fun Rating.labelRes(): Int =
         Rating.R -> R.string.rating_r
     }
 
-/** Bottom sheet that picks the content rating (G · PG · PG-13 · R). [bodyRes] says what the rating applies to. */
+/** Bottom sheet that picks the app-wide content rating (G · PG · PG-13 · R), the same value as in Settings. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RatingSheet(
     selected: Rating,
     onSelect: (Rating) -> Unit,
     onDismiss: () -> Unit,
-    @StringRes bodyRes: Int = R.string.rating_sheet_body,
 ) {
     val spacing = GiphiertoTheme.spacing
     ModalBottomSheet(
@@ -58,7 +57,7 @@ internal fun RatingSheet(
                 modifier = Modifier.padding(horizontal = spacing.xl),
             )
             Text(
-                text = stringResource(bodyRes),
+                text = stringResource(R.string.rating_sheet_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = spacing.xl, vertical = spacing.xs),

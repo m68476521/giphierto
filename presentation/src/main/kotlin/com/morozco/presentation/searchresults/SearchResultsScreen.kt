@@ -144,7 +144,6 @@ fun SearchResultsScreen(
                 scrollToTop()
             },
             onDismiss = { showRatingSheet = false },
-            bodyRes = R.string.search_results_rating_body,
         )
     }
 }

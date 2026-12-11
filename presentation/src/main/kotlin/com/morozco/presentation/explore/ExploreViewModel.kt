@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.morozco.domain.navigation.Navigator
 import com.morozco.presentation.common.LoadError
 import com.morozco.presentation.explore.domain.ExploreUseCase
+import com.morozco.presentation.settings.domain.SettingsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +19,7 @@ class ExploreViewModel
     @Inject
     constructor(
         private val useCase: ExploreUseCase,
+        private val settings: SettingsUseCase,
         private val navigator: Navigator,
     ) : ViewModel(),
         ExplorePresentation {
@@ -41,7 +43,7 @@ class ExploreViewModel
             _uiState.update { it.copy(isShuffling = true, shuffleFailed = false) }
             viewModelScope.launch {
                 useCase
-                    .getRandomGif()
+                    .getRandomGif(rating = settings.settings.value.rating)
                     .onSuccess { image ->
                         _uiState.update { it.copy(isShuffling = false) }
                         navigator.navigateToDetails(image)

@@ -64,7 +64,7 @@ private const val PREVIEW_GIF_COUNT = 6
 
 /**
  * Home / Trending (mocks/01-home-trending.svg). [headerActions] fills the header's trailing slot
- * (Settings once it exists; the debug design toggle meanwhile).
+ * (the Settings button, plus the design toggle in debug builds).
  */
 @Composable
 fun HomeScreen(

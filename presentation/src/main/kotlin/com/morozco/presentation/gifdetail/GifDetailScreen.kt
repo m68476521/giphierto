@@ -32,11 +32,12 @@ import com.morozco.core.ui.designsystem.preview.ThemePreviews
 import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.presentation.R
+import com.morozco.presentation.common.LocalGifAutoplay
 import com.morozco.presentation.common.bleedHorizontally
 import com.morozco.presentation.common.copyToClipboard
 import com.morozco.presentation.common.fullLineItem
 import com.morozco.presentation.common.gridAspectRatio
-import com.morozco.presentation.common.gridUrl
+import com.morozco.presentation.common.gridModel
 import com.morozco.presentation.common.heroUrl
 import com.morozco.presentation.common.openUrl
 import kotlinx.coroutines.launch
@@ -143,7 +144,7 @@ private fun GifDetailContent(
             items(count = state.related.size, key = { state.related[it].id }, contentType = { "gif" }) { index ->
                 val related = state.related[index]
                 GifTile(
-                    model = related.gridUrl,
+                    model = related.gridModel(LocalGifAutoplay.current),
                     contentDescription =
                         related.title.takeIf { it.isNotBlank() } ?: stringResource(R.string.gif_fallback_description),
                     onClick = { actions.presentation.openGif(related) },

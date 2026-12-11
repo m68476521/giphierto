@@ -5,6 +5,7 @@ import com.morozco.domain.giftevents.HomeRepository
 import com.morozco.domain.giftevents.SearchRepository
 import com.morozco.domain.repository.LocalImageRepository
 import com.morozco.domain.repository.RecentSearchRepository
+import com.morozco.domain.settings.SettingsRepository
 import com.morozco.presentation.category.domain.CategoryUseCase
 import com.morozco.presentation.explore.domain.ExploreUseCase
 import com.morozco.presentation.gifdetail.domain.GifDetailUseCase
@@ -12,6 +13,7 @@ import com.morozco.presentation.home.domain.HomeFeedUseCase
 import com.morozco.presentation.saved.domain.SavedGifsUseCase
 import com.morozco.presentation.searchhome.domain.SearchHomeUseCase
 import com.morozco.presentation.searchresults.domain.SearchResultsUseCase
+import com.morozco.presentation.settings.domain.SettingsUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -49,6 +51,13 @@ class RedesignUseCaseModule {
         repository: SearchRepository,
         recentSearches: RecentSearchRepository,
     ): SearchResultsUseCase = SearchResultsUseCase(repository, recentSearches)
+
+    @Provides
+    @Singleton
+    fun provideSettingsUseCase(
+        settingsRepository: SettingsRepository,
+        recentSearches: RecentSearchRepository,
+    ): SettingsUseCase = SettingsUseCase(settingsRepository, recentSearches)
 
     @Provides
     @Singleton

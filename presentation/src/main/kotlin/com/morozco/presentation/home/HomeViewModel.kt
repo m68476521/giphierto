@@ -11,6 +11,7 @@ import com.morozco.core.model.MediaType
 import com.morozco.core.model.Rating
 import com.morozco.domain.navigation.Navigator
 import com.morozco.presentation.home.domain.HomeFeedUseCase
+import com.morozco.presentation.settings.domain.SettingsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -31,10 +32,11 @@ class HomeViewModel
     @Inject
     constructor(
         private val useCase: HomeFeedUseCase,
+        private val settings: SettingsUseCase,
         private val navigator: Navigator,
     ) : ViewModel(),
         HomePresentation {
-        private val _uiState = MutableStateFlow(HomeUIState())
+        private val _uiState = MutableStateFlow(HomeUIState(rating = settings.settings.value.rating))
         override val uiState: StateFlow<HomeUIState> = _uiState.asStateFlow()
 
         // A new Pager per filter; cachedIn keeps the current feed across configuration changes.
@@ -51,6 +53,10 @@ class HomeViewModel
 
         init {
             loadTrendingSearches()
+            // The rating is the app-wide setting: the chip here and Settings change the same value.
+            viewModelScope.launch {
+                settings.settings.collect { app -> _uiState.update { it.copy(rating = app.rating) } }
+            }
         }
 
         override fun selectMediaType(mediaType: MediaType) {
@@ -58,7 +64,7 @@ class HomeViewModel
         }
 
         override fun selectRating(rating: Rating) {
-            _uiState.update { it.copy(rating = rating) }
+            settings.setRating(rating)
         }
 
         override fun openTrendingSearch(term: String) {

@@ -87,7 +87,6 @@
     <string name="search_results_error_body">We couldn\'t load these results. Please try again.</string>
     <string name="search_results_try_again">Try again</string>
     <string name="search_results_go_to_saved">Go to Saved</string>
-    <string name="search_results_rating_body">Applied to these search results.</string>
 
     <!-- GIF detail (redesign) -->
     <string name="gif_detail_back">Back</string>
@@ -130,9 +129,30 @@
     <string name="saved_empty_body">Tap the heart on any GIF and it will live here — even offline.</string>
     <string name="saved_browse_trending">Browse trending</string>
 
+    <!-- Settings (redesign) -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_content">Content</string>
+    <string name="settings_rating">Content rating</string>
+    <string name="settings_rating_body">Applied to trending, search and shuffle</string>
+    <string name="settings_autoplay">Autoplay GIFs</string>
+    <string name="settings_autoplay_body">Animate previews in grids</string>
+    <string name="settings_data_saver">Data saver</string>
+    <string name="settings_data_saver_body">Show stills on mobile data</string>
+    <string name="settings_about">About</string>
+    <string name="settings_clear_history">Clear search history</string>
+    <string name="settings_history_cleared">Search history cleared</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_powered_by_giphy">POWERED BY GIPHY</string>
+
     <!-- Rating sheet -->
     <string name="rating_sheet_title">Content rating</string>
-    <string name="rating_sheet_body">Applied to the trending feed.</string>
+    <string name="rating_sheet_body">Applies to trending, search and shuffle. You can also change it in Settings.</string>
     <string name="rating_g">G · All audiences</string>
     <string name="rating_pg">PG · Mild content</string>
     <string name="rating_pg13">PG-13 · Teens and up</string>

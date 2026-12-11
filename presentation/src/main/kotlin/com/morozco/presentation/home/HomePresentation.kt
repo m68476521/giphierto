@@ -35,7 +35,7 @@ interface HomeUIStateProvider {
 
 data class HomeUIState(
     val mediaType: MediaType = MediaType.GIFS,
-    // Will come from Settings once it exists; until then the choice lasts for the session.
+    /** The app-wide content rating (Settings). */
     val rating: Rating = Rating.PG_13,
     val trendingSearches: List<String> = emptyList(),
 )

@@ -52,7 +52,7 @@ internal fun LazyStaggeredGridScope.gifFeed(
             items(count = gifs.itemCount, contentType = { "gif" }) { index ->
                 val image = gifs[index]
                 GifTile(
-                    model = image?.gridUrl,
+                    model = image?.gridModel(LocalGifAutoplay.current),
                     contentDescription =
                         image?.title?.takeIf { it.isNotBlank() }
                             ?: stringResource(R.string.gif_fallback_description),

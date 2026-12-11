@@ -44,6 +44,7 @@ import com.morozco.domain.featureflags.FeatureFlag
 import com.morozco.domain.featureflags.FeatureFlagRepository
 import com.morozco.domain.navigation.NavigationEvent
 import com.morozco.domain.navigation.Navigator
+import com.morozco.domain.settings.SettingsRepository
 import com.morozco.giphierto.redesign.DesignToggleAction
 import com.morozco.giphierto.redesign.RedesignApp
 import com.morozco.presentation.categories.CategoriesScreen
@@ -64,6 +65,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var featureFlags: FeatureFlagRepository
 
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -79,7 +83,8 @@ class MainActivity : ComponentActivity() {
                 }
 
             if (isNewDesign) {
-                RedesignApp(navigator = navigator, onToggleDesign = onToggleDesign)
+                val settings by settingsRepository.settings.collectAsState()
+                RedesignApp(navigator = navigator, settings = settings, onToggleDesign = onToggleDesign)
             } else {
                 GiphiertwoTheme {
                     giphierApp(navigator = navigator, onToggleDesign = onToggleDesign)

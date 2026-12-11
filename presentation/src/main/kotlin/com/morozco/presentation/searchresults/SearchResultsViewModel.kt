@@ -14,6 +14,7 @@ import com.morozco.core.model.Rating
 import com.morozco.core.model.Screen
 import com.morozco.domain.navigation.Navigator
 import com.morozco.presentation.searchresults.domain.SearchResultsUseCase
+import com.morozco.presentation.settings.domain.SettingsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -44,6 +45,7 @@ class SearchResultsViewModel
     @Inject
     constructor(
         private val useCase: SearchResultsUseCase,
+        private val settings: SettingsUseCase,
         private val navigator: Navigator,
         private val savedStateHandle: SavedStateHandle,
     ) : ViewModel(),
@@ -54,6 +56,7 @@ class SearchResultsViewModel
                     query =
                         savedStateHandle.get<String>(KEY_QUERY)
                             ?: savedStateHandle.toRoute<Screen.Search>().word.let { useCase.normalizeQuery(it) ?: it },
+                    rating = settings.settings.value.rating,
                 ),
             )
         override val uiState: StateFlow<SearchResultsUIState> = _uiState.asStateFlow()
@@ -79,6 +82,10 @@ class SearchResultsViewModel
 
         init {
             loadRelatedTags()
+            // The rating is the app-wide setting: the chip here and Settings change the same value.
+            viewModelScope.launch {
+                settings.settings.collect { app -> _uiState.update { it.copy(rating = app.rating) } }
+            }
         }
 
         override fun navigateBack() {
@@ -99,7 +106,7 @@ class SearchResultsViewModel
         }
 
         override fun selectRating(rating: Rating) {
-            _uiState.update { it.copy(rating = rating) }
+            settings.setRating(rating)
         }
 
         override fun openGif(image: Image) {

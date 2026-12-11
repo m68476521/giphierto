@@ -33,6 +33,10 @@ sealed class Screen {
     @Serializable
     data object Favorites : Screen()
 
+    /** Redesign only: preferences, opened from Home's header. */
+    @Serializable
+    data object Settings : Screen()
+
     @Serializable
     data class DetailItem(
         val image: Image,

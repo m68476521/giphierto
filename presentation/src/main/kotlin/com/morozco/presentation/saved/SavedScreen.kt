@@ -44,9 +44,10 @@ import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.domain.repository.SavedSort
 import com.morozco.presentation.R
+import com.morozco.presentation.common.LocalGifAutoplay
 import com.morozco.presentation.common.fullLineItem
 import com.morozco.presentation.common.gridAspectRatio
-import com.morozco.presentation.common.gridUrl
+import com.morozco.presentation.common.gridModel
 import com.morozco.presentation.quickpreview.PreviewQuickPreviewPresentation
 import com.morozco.presentation.quickpreview.QuickPreviewHost
 import com.morozco.presentation.quickpreview.QuickPreviewPresentation
@@ -144,7 +145,7 @@ private fun LazyStaggeredGridScope.savedGifs(
     items(count = state.gifs.size, key = { state.gifs[it].id }, contentType = { "gif" }) { index ->
         val image = state.gifs[index]
         GifTile(
-            model = image.gridUrl,
+            model = image.gridModel(LocalGifAutoplay.current),
             contentDescription =
                 image.title.takeIf { it.isNotBlank() } ?: stringResource(R.string.gif_fallback_description),
             onClick = { actions.openGif(image) },

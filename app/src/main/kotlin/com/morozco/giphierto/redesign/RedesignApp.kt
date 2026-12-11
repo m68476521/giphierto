@@ -1,5 +1,9 @@
 package com.morozco.giphierto.redesign
 
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -10,12 +14,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -25,19 +34,25 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.morozco.core.model.Image
 import com.morozco.core.model.Screen
+import com.morozco.core.ui.designsystem.components.GiphiertoIconButton
+import com.morozco.core.ui.designsystem.components.GiphiertoIconButtonStyle
 import com.morozco.core.ui.designsystem.components.GiphiertoNavItem
 import com.morozco.core.ui.designsystem.components.GiphiertoNavigationBar
 import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.domain.navigation.NavigationEvent
 import com.morozco.domain.navigation.Navigator
+import com.morozco.domain.settings.AppSettings
+import com.morozco.domain.settings.ThemeMode
 import com.morozco.presentation.category.CategoryScreen
+import com.morozco.presentation.common.LocalGifAutoplay
 import com.morozco.presentation.explore.ExploreScreen
 import com.morozco.presentation.gifdetail.GifDetailScreen
 import com.morozco.presentation.home.HomeScreen
 import com.morozco.presentation.saved.SavedScreen
 import com.morozco.presentation.searchhome.SearchHomeScreen
 import com.morozco.presentation.searchresults.SearchResultsScreen
+import com.morozco.presentation.settings.SettingsScreen
 import kotlin.reflect.typeOf
 
 /** A top-level tab: its nav item and the route it opens. */
@@ -62,17 +77,54 @@ private val TopLevelTabs =
  * New screens replace legacy destinations here one at a time; flipping the flag off always restores
  * the legacy app untouched.
  *
- * Done: design system, app shell, Home / Trending, Explore, Category, Search (idle, autocomplete, results), GIF
- * Detail, quick preview, Saved. Settings (screen 10) is still to come.
+ * Done: every screen in the plan (Home, Explore, Category, Search idle / autocomplete / results, GIF Detail, quick
+ * preview, Saved, Settings). [settings] drives the theme and whether grids animate.
  */
 @Composable
 fun RedesignApp(
     navigator: Navigator,
+    settings: AppSettings,
     onToggleDesign: (() -> Unit)?,
 ) {
-    GiphiertoTheme {
-        RedesignShell(navigator = navigator, onToggleDesign = onToggleDesign)
+    val darkTheme =
+        when (settings.themeMode) {
+            ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+        }
+    val metered = rememberIsMeteredNetwork()
+    val animateGifs = settings.autoplay && !(settings.dataSaver && metered)
+    GiphiertoTheme(darkTheme = darkTheme) {
+        CompositionLocalProvider(LocalGifAutoplay provides animateGifs) {
+            RedesignShell(navigator = navigator, onToggleDesign = onToggleDesign)
+        }
     }
+}
+
+/** True while the active network is metered (mobile data); follows network changes. */
+@Composable
+private fun rememberIsMeteredNetwork(): Boolean {
+    val context = LocalContext.current
+    val connectivity = remember { context.getSystemService(ConnectivityManager::class.java) }
+    var metered by remember { mutableStateOf(connectivity?.isActiveNetworkMetered ?: false) }
+    DisposableEffect(connectivity) {
+        val callback =
+            object : ConnectivityManager.NetworkCallback() {
+                override fun onCapabilitiesChanged(
+                    network: Network,
+                    capabilities: NetworkCapabilities,
+                ) {
+                    metered = !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                }
+
+                override fun onLost(network: Network) {
+                    metered = connectivity?.isActiveNetworkMetered ?: false
+                }
+            }
+        connectivity?.registerDefaultNetworkCallback(callback)
+        onDispose { connectivity?.unregisterNetworkCallback(callback) }
+    }
+    return metered
 }
 
 @Composable
@@ -83,8 +135,9 @@ private fun RedesignShell(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
-    // Detail is immersive: no bottom bar.
-    val showBottomBar = destination?.hasRoute<Screen.DetailItem>() != true
+    // Detail is immersive and Settings is a pushed page: no bottom bar on either.
+    val showBottomBar =
+        destination?.hasRoute<Screen.DetailItem>() != true && destination?.hasRoute<Screen.Settings>() != true
     // Pushed screens (Search results, Subcategories) keep the tab they were opened from highlighted.
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(destination) {
@@ -124,6 +177,12 @@ private fun RedesignShell(
                 composable<Screen.Dashboard> {
                     HomeScreen(
                         headerActions = {
+                            GiphiertoIconButton(
+                                icon = GiphiertoIcons.Settings,
+                                contentDescription = "Settings",
+                                onClick = { navController.navigate(Screen.Settings) { launchSingleTop = true } },
+                                style = GiphiertoIconButtonStyle.Tonal,
+                            )
                             if (onToggleDesign != null) {
                                 DesignToggleAction(isNewDesign = true, onToggle = onToggleDesign)
                             }
@@ -132,6 +191,7 @@ private fun RedesignShell(
                 }
                 composable<Screen.Categories> { ExploreScreen() }
                 composable<Screen.Favorites> { SavedScreen() }
+                composable<Screen.Settings> { SettingsScreen() }
                 composable<Screen.SearchHome> { SearchHomeScreen() }
                 composable<Screen.Search> { SearchResultsScreen() }
                 composable<Screen.SubCategories> { CategoryScreen() }

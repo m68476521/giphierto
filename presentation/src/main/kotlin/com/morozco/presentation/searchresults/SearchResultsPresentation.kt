@@ -39,7 +39,7 @@ interface SearchResultsUIStateProvider {
 data class SearchResultsUIState(
     val query: String,
     val mediaType: MediaType = MediaType.GIFS,
-    // Will come from Settings once it exists; until then the choice lasts for the screen.
+    /** The app-wide content rating (Settings). */
     val rating: Rating = Rating.PG_13,
     val relatedTags: List<String> = emptyList(),
     /** GIPHY's total match count; null until the first page arrives. */
