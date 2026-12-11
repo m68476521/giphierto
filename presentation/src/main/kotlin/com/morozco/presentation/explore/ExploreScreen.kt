@@ -40,6 +40,7 @@ import com.morozco.core.ui.designsystem.preview.ThemePreviews
 import com.morozco.core.ui.designsystem.theme.GiphiertoIcons
 import com.morozco.core.ui.designsystem.theme.GiphiertoTheme
 import com.morozco.presentation.R
+import com.morozco.presentation.common.LoadError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -183,11 +184,11 @@ private fun ExploreCategoryCard(
 
 @Composable
 private fun LoadError(
-    error: ExploreLoadError,
+    error: LoadError,
     onRetry: () -> Unit,
     onOpenSaved: () -> Unit,
 ) {
-    val offline = error == ExploreLoadError.OFFLINE
+    val offline = error == LoadError.OFFLINE
     GiphiertoMessageState(
         icon = if (offline) GiphiertoIcons.Offline else GiphiertoIcons.Error,
         title = stringResource(if (offline) R.string.explore_offline_title else R.string.explore_error_title),

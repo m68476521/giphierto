@@ -37,7 +37,11 @@ class ExploreUseCaseTest {
             return random
         }
 
-        override suspend fun getSubCategories(subCategory: String): Result<SubCategoryDataResponse> = error("unused")
+        override suspend fun getSubCategories(
+            subCategory: String,
+            offset: Int,
+            limit: Int,
+        ): Result<SubCategoryDataResponse> = error("unused")
 
         override fun pagingSourceForCategories(): PagingSource<Int, Data> = error("unused")
 

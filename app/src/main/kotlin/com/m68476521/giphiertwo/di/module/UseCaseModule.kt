@@ -8,6 +8,7 @@ import com.morozco.domain.giftevents.SearchRepository
 import com.morozco.domain.repository.LocalImageRepository
 import com.morozco.domain.repository.SaveImageUseCase
 import com.morozco.presentation.categories.domain.CategoriesUseCase
+import com.morozco.presentation.category.domain.CategoryUseCase
 import com.morozco.presentation.dashboard.domain.HomeUseCase
 import com.morozco.presentation.explore.domain.ExploreUseCase
 import com.morozco.presentation.home.domain.HomeFeedUseCase
@@ -44,6 +45,10 @@ class UseCaseModule {
     @Provides
     @Singleton
     fun provideExploreUseCase(repository: CategoriesRepository): ExploreUseCase = ExploreUseCase(repository)
+
+    @Provides
+    @Singleton
+    fun provideCategoryUseCase(repository: CategoriesRepository): CategoryUseCase = CategoryUseCase(repository)
 
     @Provides
     @Singleton

@@ -15,9 +15,15 @@ sealed class Screen {
     @Serializable
     data object Categories : Screen()
 
+    /**
+     * A category's topics. [subcategory] is the category's encoded name; [name] and [heroUrl] let the
+     * redesigned screen draw its hero before anything loads (null when opened from the legacy app).
+     */
     @Serializable
     data class SubCategories(
         val subcategory: String,
+        val name: String? = null,
+        val heroUrl: String? = null,
     ) : Screen()
 
     @Serializable

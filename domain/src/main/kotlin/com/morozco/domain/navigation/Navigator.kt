@@ -14,7 +14,11 @@ interface Navigator {
 
     fun navigateToCategories()
 
-    fun navigateToSubCategories(subcategory: String)
+    fun navigateToSubCategories(
+        subcategory: String,
+        name: String? = null,
+        heroUrl: String? = null,
+    )
 
     fun navigateToFavorites()
 

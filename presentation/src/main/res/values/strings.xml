@@ -36,6 +36,24 @@
     <string name="explore_try_again">Try again</string>
     <string name="explore_go_to_saved">Go to Saved</string>
 
+    <!-- Category detail (redesign) -->
+    <string name="category_back">Back</string>
+    <string name="category_share">Share category</string>
+    <plurals name="category_topic_summary">
+        <item quantity="one">%1$d subcategory · tap it to search</item>
+        <item quantity="other">%1$d subcategories · tap one to search</item>
+    </plurals>
+    <string name="category_popular_in">Popular in %1$s</string>
+    <string name="category_offline_title">You\'re offline</string>
+    <string name="category_offline_body">We couldn\'t reach GIPHY. Your saved GIFs are still available.</string>
+    <string name="category_error_title">Something went wrong</string>
+    <string name="category_error_body">We couldn\'t load this category. Please try again.</string>
+    <string name="category_empty_title">Nothing here yet</string>
+    <string name="category_empty_body">GIPHY has no subcategories for %1$s right now.</string>
+    <string name="category_back_to_explore">Back to Explore</string>
+    <string name="category_try_again">Try again</string>
+    <string name="category_go_to_saved">Go to Saved</string>
+
     <!-- Rating sheet -->
     <string name="rating_sheet_title">Content rating</string>
     <string name="rating_sheet_body">Applied to the trending feed.</string>

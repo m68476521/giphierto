@@ -1,5 +1,6 @@
 package com.morozco.presentation.explore
 
+import com.morozco.presentation.common.LoadError
 import kotlinx.coroutines.flow.StateFlow
 
 interface ExplorePresentation :
@@ -25,15 +26,13 @@ interface ExploreUIStateProvider {
 
 data class ExploreUIState(
     val isLoading: Boolean = true,
-    val loadError: ExploreLoadError? = null,
+    val loadError: LoadError? = null,
     /** Hero card; the first category GIPHY returns. */
     val featured: ExploreCategory? = null,
     val categories: List<ExploreCategory> = emptyList(),
     val isShuffling: Boolean = false,
     val shuffleFailed: Boolean = false,
 )
-
-enum class ExploreLoadError { OFFLINE, GENERIC }
 
 /** A GIPHY category as Explore shows it. [nameEncoded] is what the subcategories route expects. */
 data class ExploreCategory(

@@ -3,6 +3,7 @@ package com.morozco.presentation.explore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.morozco.domain.navigation.Navigator
+import com.morozco.presentation.common.LoadError
 import com.morozco.presentation.explore.domain.ExploreUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,7 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.IOException
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,7 +29,11 @@ class ExploreViewModel
         }
 
         override fun openCategory(category: ExploreCategory) {
-            navigator.navigateToSubCategories(category.nameEncoded)
+            navigator.navigateToSubCategories(
+                subcategory = category.nameEncoded,
+                name = category.name,
+                heroUrl = category.previewUrl,
+            )
         }
 
         override fun shuffle() {
@@ -75,8 +79,7 @@ class ExploreViewModel
                             )
                         }
                     }.onFailure { error ->
-                        val loadError = if (error is IOException) ExploreLoadError.OFFLINE else ExploreLoadError.GENERIC
-                        _uiState.update { it.copy(isLoading = false, loadError = loadError) }
+                        _uiState.update { it.copy(isLoading = false, loadError = LoadError.from(error)) }
                     }
             }
         }

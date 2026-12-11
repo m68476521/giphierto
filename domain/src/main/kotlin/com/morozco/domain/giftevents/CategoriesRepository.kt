@@ -18,7 +18,11 @@ interface CategoriesRepository {
         rating: Rating,
     ): Result<Image>
 
-    suspend fun getSubCategories(subCategory: String): Result<SubCategoryDataResponse>
+    suspend fun getSubCategories(
+        subCategory: String,
+        offset: Int = 0,
+        limit: Int = 25,
+    ): Result<SubCategoryDataResponse>
 
     fun pagingSourceForCategories(): PagingSource<Int, Data>
 

@@ -29,8 +29,12 @@ class NetworkCategoriesRepository(
 
     override fun pagingSourceForCategories(): PagingSource<Int, Data> = CategoriesPagingSource(limit = 25, api = api)
 
-    override suspend fun getSubCategories(subCategory: String): Result<SubCategoryDataResponse> =
-        api.getSubCategories(category = subCategory, offset = 0, limit = 25).toResult()
+    override suspend fun getSubCategories(
+        subCategory: String,
+        offset: Int,
+        limit: Int,
+    ): Result<SubCategoryDataResponse> =
+        api.getSubCategories(category = subCategory, offset = offset, limit = limit).toResult()
 
     override fun pagingSourceSubCategories(
         category: String,

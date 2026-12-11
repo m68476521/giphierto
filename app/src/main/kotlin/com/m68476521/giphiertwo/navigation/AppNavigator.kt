@@ -31,8 +31,12 @@ class AppNavigator
             TODO("Not yet implemented")
         }
 
-        override fun navigateToSubCategories(subcategory: String) {
-            _navigationEvents.trySend(NavigationEvent.NavigateTo(Screen.SubCategories(subcategory)))
+        override fun navigateToSubCategories(
+            subcategory: String,
+            name: String?,
+            heroUrl: String?,
+        ) {
+            _navigationEvents.trySend(NavigationEvent.NavigateTo(Screen.SubCategories(subcategory, name, heroUrl)))
         }
 
         override fun navigateToFavorites() {
