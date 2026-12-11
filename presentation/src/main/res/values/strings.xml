@@ -114,6 +114,22 @@
     <string name="quick_preview_link_copied">Copied</string>
     <string name="quick_preview_open_details">Open details</string>
 
+    <!-- Saved (redesign) -->
+    <string name="saved_title">Saved</string>
+    <plurals name="saved_count">
+        <item quantity="one">%1$d GIF</item>
+        <item quantity="other">%1$d GIFs</item>
+    </plurals>
+    <string name="saved_sort_recent">Recent</string>
+    <string name="saved_sort_oldest">Oldest</string>
+    <string name="saved_sort_title">A–Z</string>
+    <string name="saved_hint">Long-press to remove or share</string>
+    <string name="saved_removed">Removed from Saved</string>
+    <string name="saved_undo">Undo</string>
+    <string name="saved_empty_title">Nothing saved yet</string>
+    <string name="saved_empty_body">Tap the heart on any GIF and it will live here — even offline.</string>
+    <string name="saved_browse_trending">Browse trending</string>
+
     <!-- Rating sheet -->
     <string name="rating_sheet_title">Content rating</string>
     <string name="rating_sheet_body">Applied to the trending feed.</string>

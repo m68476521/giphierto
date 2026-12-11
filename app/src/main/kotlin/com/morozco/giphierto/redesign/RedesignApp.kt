@@ -33,9 +33,9 @@ import com.morozco.domain.navigation.NavigationEvent
 import com.morozco.domain.navigation.Navigator
 import com.morozco.presentation.category.CategoryScreen
 import com.morozco.presentation.explore.ExploreScreen
-import com.morozco.presentation.favorites.FavoritesScreen
 import com.morozco.presentation.gifdetail.GifDetailScreen
 import com.morozco.presentation.home.HomeScreen
+import com.morozco.presentation.saved.SavedScreen
 import com.morozco.presentation.searchhome.SearchHomeScreen
 import com.morozco.presentation.searchresults.SearchResultsScreen
 import kotlin.reflect.typeOf
@@ -63,7 +63,7 @@ private val TopLevelTabs =
  * the legacy app untouched.
  *
  * Done: design system, app shell, Home / Trending, Explore, Category, Search (idle, autocomplete, results), GIF
- * Detail. Saved is still the legacy screen, shown in the new theme.
+ * Detail, quick preview, Saved. Settings (screen 10) is still to come.
  */
 @Composable
 fun RedesignApp(
@@ -131,7 +131,7 @@ private fun RedesignShell(
                     )
                 }
                 composable<Screen.Categories> { ExploreScreen() }
-                composable<Screen.Favorites> { FavoritesScreen() }
+                composable<Screen.Favorites> { SavedScreen() }
                 composable<Screen.SearchHome> { SearchHomeScreen() }
                 composable<Screen.Search> { SearchResultsScreen() }
                 composable<Screen.SubCategories> { CategoryScreen() }

@@ -13,4 +13,14 @@ data class ImageEntity(
     val fixedHeightDownsampled: String,
     @ColumnInfo(name = "title")
     val title: String,
+    // v3. Rows saved before it have 0; ordering falls back to rowid (insertion order) for them.
+    @ColumnInfo(name = "savedAt", defaultValue = "0")
+    val savedAt: Long = 0,
+    @ColumnInfo(name = "rating")
+    val rating: String? = null,
+    // Grid rendition size, so the Saved grid sizes tiles before the GIFs load.
+    @ColumnInfo(name = "width")
+    val width: String? = null,
+    @ColumnInfo(name = "height")
+    val height: String? = null,
 )

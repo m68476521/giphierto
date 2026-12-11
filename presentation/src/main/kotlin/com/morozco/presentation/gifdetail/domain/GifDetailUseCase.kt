@@ -18,8 +18,11 @@ class GifDetailUseCase(
     private val searchRepository: SearchRepository,
     private val localImages: LocalImageRepository,
 ) {
-    /** API copies carry a rating; saved favorites and older nav args don't, so they're refreshed by id. */
-    fun needsRefresh(image: Image): Boolean = image.rating == null
+    /**
+     * Saved copies (blank type: no creator or page URL) and older nav args (no rating) are refreshed by id;
+     * fresh API copies are used as they are.
+     */
+    fun needsRefresh(image: Image): Boolean = image.type.isBlank() || image.rating == null
 
     suspend fun refresh(image: Image): Result<Image> = homeRepository.getGif(image.id)
 

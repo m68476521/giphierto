@@ -12,6 +12,8 @@ import com.morozco.core.model.Rating
 import com.morozco.domain.giftevents.HomeRepository
 import com.morozco.domain.giftevents.SearchRepository
 import com.morozco.domain.repository.LocalImageRepository
+import com.morozco.domain.repository.SavedGif
+import com.morozco.domain.repository.SavedSort
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -111,6 +113,10 @@ class GifDetailUseCaseTest {
         }
 
         override suspend fun imageById(id: String): Image? = saved.value.firstOrNull { it.id == id }
+
+        override fun observeSaved(sort: SavedSort): Flow<List<SavedGif>> = error("unused")
+
+        override suspend fun restore(saved: SavedGif) = error("unused")
     }
 
     private companion object {
@@ -170,11 +176,13 @@ class GifDetailUseCaseTest {
         }
 
     @Test
-    fun onlyGifsWithoutARatingAreRefreshed() {
+    fun savedCopiesAndGifsWithoutARatingAreRefreshed() {
         val useCase = useCase()
 
         assertTrue(useCase.needsRefresh(gif("1")))
         assertFalse(useCase.needsRefresh(gif("1", rating = "g")))
+        // A saved copy has a rating now but still no creator or page URL.
+        assertTrue(useCase.needsRefresh(gif("1", rating = "g").copy(type = "")))
     }
 
     @Test

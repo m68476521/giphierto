@@ -62,9 +62,14 @@ internal fun quickPreviewSubtitle(image: Image): String? {
 /**
  * Hosts the quick preview sheet for a screen: shows it while [presentation] has an image. Share and Copy link run
  * here (they need a Context); sharing uses this host's scope so closing the sheet doesn't cancel the download.
+ *
+ * [dismissOnUnsave] closes the sheet when the GIF is unsaved, for screens that offer Undo themselves (Saved).
  */
 @Composable
-fun QuickPreviewHost(presentation: QuickPreviewPresentation) {
+fun QuickPreviewHost(
+    presentation: QuickPreviewPresentation,
+    dismissOnUnsave: Boolean = false,
+) {
     val state by presentation.uiState.collectAsState()
     val image = state.image ?: return
     val context = LocalContext.current
@@ -73,7 +78,10 @@ fun QuickPreviewHost(presentation: QuickPreviewPresentation) {
     GifQuickPreviewSheet(
         image = image,
         isSaved = state.isSaved,
-        onToggleSaved = presentation::toggleSaved,
+        onToggleSaved = {
+            presentation.toggleSaved()
+            if (dismissOnUnsave && state.isSaved) presentation.dismiss()
+        },
         onShare = { image.heroUrl?.let { ShareUtils.shareImage(context, scope, it, image.title) } },
         onCopyLink = { context.copyToClipboard(clipboardLabel, image.url) },
         onOpenDetails = presentation::openDetails,

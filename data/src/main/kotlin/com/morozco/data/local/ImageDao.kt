@@ -12,6 +12,16 @@ interface ImageDao {
     @Query("SELECT * FROM images")
     fun getAll(): Flow<List<ImageEntity>>
 
+    // rowid breaks ties: rows saved before v3 all have savedAt = 0, and rowid follows insertion order.
+    @Query("SELECT * FROM images ORDER BY savedAt DESC, rowid DESC")
+    fun observeNewestFirst(): Flow<List<ImageEntity>>
+
+    @Query("SELECT * FROM images ORDER BY savedAt ASC, rowid ASC")
+    fun observeOldestFirst(): Flow<List<ImageEntity>>
+
+    @Query("SELECT * FROM images ORDER BY title COLLATE NOCASE ASC")
+    fun observeByTitle(): Flow<List<ImageEntity>>
+
     @Query("DELETE FROM images")
     suspend fun deleteAll()
 

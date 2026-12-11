@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 
-@Database(entities = [ImageEntity::class, RecentSearchEntity::class], version = 2)
+@Database(entities = [ImageEntity::class, RecentSearchEntity::class], version = 3)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun imageDao(): ImageDao
 
@@ -33,6 +33,17 @@ abstract class AppDatabase : RoomDatabase() {
                 }
             }
 
+        /** v3 adds save time, rating and grid size to saved GIFs. Existing rows keep their data. */
+        val MIGRATION_2_3 =
+            object : Migration(2, 3) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE `images` ADD COLUMN `savedAt` INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE `images` ADD COLUMN `rating` TEXT")
+                    db.execSQL("ALTER TABLE `images` ADD COLUMN `width` TEXT")
+                    db.execSQL("ALTER TABLE `images` ADD COLUMN `height` TEXT")
+                }
+            }
+
         fun getDatabase(context: Context): AppDatabase {
             if (instance == null) {
                 synchronized(AppDatabase::class.java) {
@@ -44,7 +55,7 @@ abstract class AppDatabase : RoomDatabase() {
                                     AppDatabase::class.java,
                                     DB_NAME,
                                 ).allowMainThreadQueries()
-                                .addMigrations(MIGRATION_1_2)
+                                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                                 .fallbackToDestructiveMigration(false)
                                 .addCallback(
                                     object : Callback() {
